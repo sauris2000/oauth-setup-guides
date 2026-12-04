@@ -1,4 +1,4 @@
-// local stand-in for Vercel: static files from public/ plus the /api/generate function
+// local stand-in for Vercel: static files from public/ plus the functions in api/
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -14,17 +14,21 @@ if (fs.existsSync(".env")) {
   }
 }
 
-const { POST } = await import("./api/generate.js");
 const PORT = process.env.PORT || 3000;
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".txt": "text/plain", ".svg": "image/svg+xml" };
 
 http
   .createServer(async (req, res) => {
     const url = new URL(req.url, `http://localhost:${PORT}`);
-    if (url.pathname === "/api/generate" && req.method === "POST") {
+    const fn = url.pathname.match(/^\/api\/([a-z]+)$/);
+    if (fn && fs.existsSync(`api/${fn[1]}.js`)) {
+      const mod = await import(`./api/${fn[1]}.js`);
+      const handler = mod[req.method];
+      if (!handler) { res.writeHead(405); return res.end(); }
       const chunks = [];
       for await (const c of req) chunks.push(c);
-      const response = await POST(new Request(url, { method: "POST", body: Buffer.concat(chunks), headers: { "content-type": "application/json" } }));
+      const body = req.method === "GET" ? undefined : Buffer.concat(chunks);
+      const response = await handler(new Request(url, { method: req.method, body, headers: { "content-type": "application/json" } }));
       res.writeHead(response.status, Object.fromEntries(response.headers));
       if (response.body) Readable.fromWeb(response.body).pipe(res);
       else res.end();

@@ -3,7 +3,7 @@
     "slug": "github",
     "name": "GitHub",
     "website": "https://github.com",
-    "label": "Ready",
+    "label": "Instant",
     "headline": "About 5 minutes of setup. No review by GitHub.",
     "feasibility": "Yes. Any GitHub account can register an OAuth app through a self-serve form.",
     "setup_time": "~5 min",
@@ -15,7 +15,7 @@
       {
         "need": "Identify the user (name, email)",
         "scopes": "read:user, user:email",
-        "label": "Ready",
+        "label": "Instant",
         "note": "No review for any scope.",
         "evidence": {
           "type": "unverified",
@@ -26,7 +26,7 @@
       {
         "need": "Read or write repositories",
         "scopes": "repo (or public_repo)",
-        "label": "Ready",
+        "label": "Instant",
         "note": "Broad scope. Users see it on the consent screen, so ask only if you need it.",
         "evidence": {
           "type": "unverified",
@@ -169,11 +169,11 @@
     "slug": "todoist",
     "name": "Todoist",
     "website": "https://todoist.com",
-    "label": "Ready",
+    "label": "Instant",
     "headline": "About 10 minutes of setup. No review step in the docs.",
     "feasibility": "Yes. Register an app in Todoist's App Management Console.",
     "setup_time": "~10 min",
-    "approval_wait": "None found",
+    "approval_wait": "None",
     "setup_minutes": 10,
     "wait_days_max": 0,
     "main_blocker": "None. Only a Todoist login is needed.",
@@ -181,7 +181,7 @@
       {
         "need": "Only add new tasks",
         "scopes": "task:add",
-        "label": "Ready",
+        "label": "Instant",
         "note": "Can't read or change existing data. Best for 'capture' agents.",
         "evidence": {
           "type": "cited",
@@ -192,7 +192,7 @@
       {
         "need": "Read tasks and projects",
         "scopes": "data:read",
-        "label": "Ready",
+        "label": "Instant",
         "note": "",
         "evidence": {
           "type": "cited",
@@ -203,7 +203,7 @@
       {
         "need": "Read and write",
         "scopes": "data:read_write",
-        "label": "Ready",
+        "label": "Instant",
         "note": "Includes task:add and data:read.",
         "evidence": {
           "type": "cited",
@@ -214,7 +214,7 @@
       {
         "need": "Delete tasks or projects",
         "scopes": "data:delete, project:delete",
-        "label": "Ready",
+        "label": "Instant",
         "note": "Separate scopes. Ask only if your agent truly deletes things.",
         "evidence": {
           "type": "cited",
@@ -348,11 +348,11 @@
     "slug": "slack",
     "name": "Slack",
     "website": "https://slack.com",
-    "label": "Review",
+    "label": "Needs Approval",
     "headline": "Under an hour to set up and distribute. Reading message history at scale needs Slack Marketplace approval: 10+ active installs, then up to ~12 weeks of review.",
     "feasibility": "Yes. Create an app, then activate public distribution. No review is needed to let other workspaces install it.",
     "setup_time": "30 to 60 min",
-    "approval_wait": "None to distribute. Marketplace: up to 10 business days preliminary, then up to 10 weeks functional review.",
+    "approval_wait": "Marketplace: up to ~12 weeks",
     "setup_minutes": 45,
     "wait_days_max": 80,
     "main_blocker": "Unlisted commercial apps are limited to 1 request per minute on message history.",
@@ -360,7 +360,7 @@
       {
         "need": "Post messages, read channel list",
         "scopes": "chat:write, channels:read",
-        "label": "Ready",
+        "label": "Instant",
         "note": "Works fine as an unlisted app.",
         "evidence": {
           "type": "unverified",
@@ -371,7 +371,7 @@
       {
         "need": "Read message history (most AI agents)",
         "scopes": "channels:history (conversations.history / replies)",
-        "label": "Review",
+        "label": "Needs Approval",
         "note": "Unlisted commercial apps get 1 request per minute and 15 messages per request. Marketplace apps keep normal limits.",
         "evidence": {
           "type": "cited",
@@ -535,11 +535,11 @@
     "slug": "google-calendar",
     "name": "Google Calendar",
     "website": "https://calendar.google.com",
-    "label": "Review",
+    "label": "Needs Approval",
     "headline": "1 to 2 hours of setup, then up to ~10 days of Google review before anyone outside your test list can connect.",
     "feasibility": "Yes, but reading or writing events uses 'sensitive' scopes, which need Google verification before public launch.",
     "setup_time": "1 to 2 hours",
-    "approval_wait": "Up to 10 days for sensitive scope verification (Google's figure), after brand verification",
+    "approval_wait": "Up to 10 days",
     "setup_minutes": 90,
     "wait_days_max": 10,
     "main_blocker": "Google verification: privacy policy on a verified domain, plus a demo video.",
@@ -547,7 +547,7 @@
       {
         "need": "Read events",
         "scopes": "calendar.readonly or calendar.events.readonly",
-        "label": "Review",
+        "label": "Needs Approval",
         "note": "Google gives 'reading events stored in Google Calendar' as an example of sensitive use.",
         "evidence": {
           "type": "cited",
@@ -558,7 +558,7 @@
       {
         "need": "Create or edit events",
         "scopes": "calendar.events or calendar",
-        "label": "Review",
+        "label": "Needs Approval",
         "note": "Also sensitive. Ask for calendar.events rather than full calendar if you only touch events.",
         "evidence": {
           "type": "unverified",
@@ -569,7 +569,7 @@
       {
         "need": "Only see free/busy, or manage calendars your app created",
         "scopes": "calendar.freebusy, calendar.app.created",
-        "label": "Ready",
+        "label": "Instant",
         "note": "Narrower scopes may avoid sensitive review. Not confirmed: check the Cloud Console indicator.",
         "evidence": {
           "type": "unverified",
@@ -767,11 +767,11 @@
     "slug": "gmail",
     "name": "Gmail",
     "website": "https://mail.google.com",
-    "label": "Heavy review",
+    "label": "Security Review",
     "headline": "Reading email is 'restricted': Google verification plus an annual third-party security assessment. Plan for weeks to months.",
     "feasibility": "Yes, but almost every useful read scope is restricted. Sending only (gmail.send) is lighter.",
-    "setup_time": "2 to 4 hours (plus security assessment prep)",
-    "approval_wait": "Weeks to months. Google says verification can take several months.",
+    "setup_time": "2 to 4 hours",
+    "approval_wait": "Weeks to months",
     "setup_minutes": 180,
     "wait_days_max": 90,
     "main_blocker": "Annual CASA security assessment for restricted scopes.",
@@ -779,7 +779,7 @@
       {
         "need": "Only send email",
         "scopes": "gmail.send",
-        "label": "Review",
+        "label": "Needs Approval",
         "note": "Sensitive, not restricted. No security assessment.",
         "evidence": {
           "type": "cited",
@@ -790,7 +790,7 @@
       {
         "need": "Manage labels only",
         "scopes": "gmail.labels",
-        "label": "Ready",
+        "label": "Instant",
         "note": "Non-sensitive.",
         "evidence": {
           "type": "cited",
@@ -801,7 +801,7 @@
       {
         "need": "Read email (most AI agents)",
         "scopes": "gmail.readonly, gmail.modify, gmail.metadata",
-        "label": "Heavy review",
+        "label": "Security Review",
         "note": "All restricted. Even metadata-only is restricted.",
         "evidence": {
           "type": "cited",
@@ -812,7 +812,7 @@
       {
         "need": "Draft emails",
         "scopes": "gmail.compose",
-        "label": "Heavy review",
+        "label": "Security Review",
         "note": "Restricted, surprisingly.",
         "evidence": {
           "type": "cited",
@@ -1007,11 +1007,11 @@
     "slug": "linkedin",
     "name": "LinkedIn",
     "website": "https://linkedin.com",
-    "label": "Gated",
+    "label": "Restricted",
     "headline": "Sign-in and posting are self-serve. Almost everything else needs acceptance into a LinkedIn partner program, which can block you entirely.",
     "feasibility": "Partly. Only 3 permissions are open to everyone: profile, email, and posting on the member's behalf.",
-    "setup_time": "~15 min for open permissions",
-    "approval_wait": "Unknown for partner programs. Not in your control.",
+    "setup_time": "~15 min",
+    "approval_wait": "Partner decision",
     "setup_minutes": 15,
     "wait_days_max": null,
     "main_blocker": "Partner program approval (Marketing, Sales Navigator, Talent). Compliance APIs are closed.",
@@ -1019,7 +1019,7 @@
       {
         "need": "Sign in with LinkedIn (name, photo, email)",
         "scopes": "openid, profile, email",
-        "label": "Ready",
+        "label": "Instant",
         "note": "Self-serve 'Sign in with LinkedIn using OpenID Connect' product.",
         "evidence": {
           "type": "cited",
@@ -1030,7 +1030,7 @@
       {
         "need": "Post on the member's behalf",
         "scopes": "w_member_social",
-        "label": "Ready",
+        "label": "Instant",
         "note": "Self-serve 'Share on LinkedIn' product.",
         "evidence": {
           "type": "cited",
@@ -1041,7 +1041,7 @@
       {
         "need": "Ads and marketing data",
         "scopes": "Advertising API",
-        "label": "Gated",
+        "label": "Restricted",
         "note": "Apply through the Developer Portal; must be approved.",
         "evidence": {
           "type": "cited",
@@ -1052,7 +1052,7 @@
       {
         "need": "Sales Navigator data",
         "scopes": "r_sales_nav_*",
-        "label": "Gated",
+        "label": "Restricted",
         "note": "Must be an approved SNAP partner.",
         "evidence": {
           "type": "cited",
@@ -1063,7 +1063,7 @@
       {
         "need": "Compliance and archiving",
         "scopes": "r_compliance, w_compliance",
-        "label": "No OAuth",
+        "label": "Not supported",
         "note": "Closed. Can't be requested.",
         "evidence": {
           "type": "cited",

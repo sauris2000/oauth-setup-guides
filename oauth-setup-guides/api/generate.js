@@ -4,7 +4,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 
 const MODEL = "claude-opus-5-5";
-const MAX_TURNS = 6;
+const MAX_TURNS = 5;
 
 const evidence = {
   type: "object",
@@ -16,7 +16,7 @@ const evidence = {
   required: ["type", "url", "quote"],
 };
 
-const LABELS = ["Ready", "Review", "Heavy review", "Gated", "No OAuth"];
+const LABELS = ["Instant", "Needs Approval", "Security Review", "Restricted", "Not supported"];
 
 const PUBLISH_TOOL = {
   name: "publish_guide",
@@ -106,14 +106,15 @@ Research process:
 2. Prefer the provider's own domains (docs, developer, help, support). Third-party blogs are only hints; anything from them is "unverified".
 3. Check how recent pages are when you can. Note conflicts.
 4. If there is no public OAuth, say so clearly, check for partner/enterprise programs, and give the best alternative (API keys, partner program, export, on-device SDK). Use label "No OAuth" or "Gated".
-Be efficient: about 3-6 searches and 3-8 page fetches. Time matters; a developer is watching.
+Be fast: about 2-4 searches and 2-5 page fetches, then publish. A developer is watching live, so aim to finish within a minute.
 
-Labels (pick one for the overall verdict, based on what a typical AI agent needs):
-- Ready: minutes of self-serve setup, no provider review.
-- Review: quick setup, but provider review/verification/listing is needed before going public or at scale.
-- Heavy review: verification plus documents, security assessment or similar, weeks or more.
-- Gated: needs acceptance into a partner program; outcome not in the developer's control.
-- No OAuth: no public OAuth for third-party developers.
+Labels. Classify by WHO must approve the developer before real users can connect, not by how long the form takes:
+- Instant: no one at the provider approves anything. Self-serve registration, production-ready immediately.
+- Needs Approval: a person or process at the provider must approve the app (verification, app review, marketplace listing) before public launch, beyond a test-user cap, or to get full rate limits.
+- Security Review: approval plus a mandatory security assessment or audit (often third-party, often recurring).
+- Restricted: access only through a partner program, invitation or business agreement; the outcome is not in the developer's control.
+- Not supported: no OAuth for third-party developers at all. Give the best alternative.
+Pick the overall label for what a typical AI agent needs.
 
 Difficulty depends on permissions: list permission tiers from narrowest to broadest, each with its own label, so the developer sees the cost of each choice.
 
@@ -152,7 +153,7 @@ function normalize(input) {
     slug: String(g.name || "app").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
     name: g.name || "Unknown app",
     website: g.website || "",
-    label: LABELS.includes(g.label) ? g.label : "Review",
+    label: LABELS.includes(g.label) ? g.label : "Needs Approval",
     headline: g.headline || "",
     feasibility: g.feasibility || "",
     setup_time: g.setup_time || "",
@@ -196,6 +197,8 @@ export async function POST(request) {
         },
       ];
       sse(controller, { type: "status", text: `Starting research on ${app}` });
+      // comment lines keep proxies from closing the stream while the model is thinking
+      const ping = setInterval(() => controller.enqueue(new TextEncoder().encode(": ping\n\n")), 8000);
 
       try {
         for (let turn = 0; turn < MAX_TURNS; turn++) {
@@ -205,11 +208,11 @@ export async function POST(request) {
             max_tokens: 32000,
             betas: ["server-side-fallback-2026-07-01"],
             fallbacks: "default",
-            output_config: { effort: "medium" },
+            output_config: { effort: "low" },
             system: SYSTEM,
             tools: [
-              { type: "web_search_20260209", name: "web_search", max_uses: 6 },
-              { type: "web_fetch_20260209", name: "web_fetch", max_uses: 8 },
+              { type: "web_search_20260209", name: "web_search", max_uses: 4 },
+              { type: "web_fetch_20260209", name: "web_fetch", max_uses: 5 },
               PUBLISH_TOOL,
             ],
             messages,
@@ -272,6 +275,7 @@ export async function POST(request) {
         const message = err instanceof Anthropic.APIError ? `API error ${err.status}: ${err.message}` : String(err && err.message ? err.message : err);
         sse(controller, { type: "error", message });
       } finally {
+        clearInterval(ping);
         controller.close();
       }
     },

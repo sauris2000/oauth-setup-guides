@@ -1,77 +1,52 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="/styles.css">
-<title>OAuth Setup Guides: how hard is it to get your OAuth app approved?</title></head><body><div class="wrap">
-<header class="top"><a class="brand" href="/">OAuth Setup Guides</a><nav><a href="/">Guides</a><a href="/plan.html">Setup plan</a><a href="/evidence.html">Evidence</a></nav></header>
-<h1>Will your OAuth app take an hour or a month?</h1>
-<p class="lede">Before your agent's users can connect an app, you register your own OAuth app with that provider. Some take 5 minutes. Some take weeks of review. Some are blocked by a partner program. Look it up before you promise it to customers.</p>
+<title>OAuth Setup Guides</title></head><body><div class="wrap">
+<div id="nav"></div>
+<h1>Will your OAuth app take<br>an hour or a month?</h1>
+<p class="sub">Approval requirements, timelines and setup steps for any provider.</p>
 
-<div class="gen card">
-  <h3>Research any app live</h3>
-  <p class="meta" style="margin-top:0">Type an app name or website. An agent reads the provider's developer docs and writes a shareable guide in about 1 to 3 minutes.</p>
-  <form id="genForm"><input id="appInput" placeholder="e.g. Granola, Wispr Flow, https://www.figma.com" required maxlength="200"><button id="genBtn">Generate guide</button></form>
-  <div class="log" id="log"></div>
-</div>
+<div class="panel"><form class="search" id="f"><input id="q" placeholder="Search any app or paste its website" autocomplete="off" maxlength="200" required><button id="go">Research</button></form></div>
+<div id="status"></div>
+<div id="result"></div>
 
 <h2>Library</h2>
-<p class="legend"><span class="badge l-ready">Ready</span> minutes, no review &nbsp; <span class="badge l-review">Review</span> provider review before public &nbsp; <span class="badge l-heavy">Heavy review</span> weeks, audits &nbsp; <span class="badge l-gated">Gated</span> partner program &nbsp; <span class="badge l-none">No OAuth</span> not possible</p>
 <div class="grid" id="lib"></div>
-
-<div id="mineWrap" style="display:none"><h2>Guides you generated</h2><div class="grid" id="mine"></div></div>
-
-<p style="margin-top:26px">Connecting several apps? <a href="/plan.html">Build a setup plan</a>: start the longest wait first.</p>
-<footer>Every claim is labelled <b>Tested</b> (we did it), <b>Cited</b> (provider's own docs, linked) or <b>Unverified</b>. <a href="/evidence.html">How we checked</a>. Machine-readable: <a href="/data/guides.json">guides.json</a>, <a href="/llms.txt">llms.txt</a>.</footer>
 </div>
 <script type="module">
-import { loadLibrary, badge, esc, encodeGuide, saveGuide, savedGuides } from "/app.js";
-const lib = await loadLibrary();
-const card = (href, g) => `<a class="card appcard" href="${href}"><div class="row"><h3>${esc(g.name)}</h3>${badge(g.label)}</div><p>${esc(g.headline)}</p><div class="meta">Setup ${esc(g.setup_time)} · Wait ${esc(g.approval_wait)}</div></a>`;
-document.getElementById("lib").innerHTML = lib.map((g) => card("/guide.html?app=" + g.slug, g)).join("");
-const mine = Object.values(savedGuides());
-if (mine.length) { document.getElementById("mineWrap").style.display = ""; document.getElementById("mine").innerHTML = mine.map((g) => card("/guide.html#g=" + g.code, g)).join(""); }
+import { nav, loadLibrary, label, logo, esc, stream, encodeGuide, addToLibrary } from "/app.js";
+document.getElementById("nav").innerHTML = nav("home");
+const lib = document.getElementById("lib");
+const card = (g, href) => `<a class="panel card" href="${href}"><div class="top">${logo(g)}<h3>${esc(g.name)}</h3>${label(g.label)}</div><div class="facts"><div><span>Setup </span><b>${esc(g.setup_time)}</b></div><div><span>Approval </span><b>${esc(g.approval_wait.split(/[.(]/)[0])}</b></div></div></a>`;
+const draw = async () => { lib.innerHTML = (await loadLibrary()).map((g) => card(g, "/guide.html?app=" + g.slug)).join(""); };
+draw();
 
-const log = document.getElementById("log");
-const lines = [];
-const seen = new Set();
-const add = (html, cls = "") => {
-  if (!cls && seen.has(html)) return; // the same search or page can be reported twice
-  seen.add(html);
-  lines.push(`<li class="${cls}">${html}</li>`);
-  log.innerHTML = "<ul>" + lines.join("") + "</ul>";
-};
-document.getElementById("genForm").onsubmit = async (e) => {
+const status = document.getElementById("status"), result = document.getElementById("result");
+const say = (text, cls = "") => { status.innerHTML = `<div class="status ${cls}">${cls ? "" : '<span class="spin"></span>'}<span>${text}</span><span class="t" id="clock"></span></div>`; };
+document.getElementById("f").onsubmit = async (e) => {
   e.preventDefault();
-  const app = document.getElementById("appInput").value.trim();
-  const btn = document.getElementById("genBtn");
-  btn.disabled = true; lines.length = 0; seen.clear(); const t0 = Date.now();
-  const tick = setInterval(() => { btn.textContent = "Researching… " + Math.round((Date.now() - t0) / 1000) + "s"; }, 1000);
-  try {
-    const res = await fetch("/api/generate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ app }) });
-    if (!res.ok || !res.body) { add(esc((await res.json().catch(() => ({}))).error || "Request failed"), "err"); return; }
-    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
-    let buf = "";
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buf += value;
-      const parts = buf.split("\n\n"); buf = parts.pop();
-      for (const p of parts) {
-        if (!p.startsWith("data: ")) continue;
-        const ev = JSON.parse(p.slice(6));
-        if (ev.type === "status" && ev.text !== "Filtering search results") add("● " + esc(ev.text));
-        if (ev.type === "search") add("🔎 Searching: " + esc(ev.query));
-        if (ev.type === "fetch") add("📄 Reading: " + esc(ev.url));
-        if (ev.type === "error") add("⚠ " + esc(ev.message), "err");
-        if (ev.type === "guide") {
-          const code = await encodeGuide(ev.guide);
-          saveGuide(ev.guide, code);
-          add("✅ Guide ready. Opening…");
-          location.href = "/guide.html#g=" + code;
-        }
-      }
+  const app = document.getElementById("q").value.trim(), btn = document.getElementById("go");
+  btn.disabled = true; result.innerHTML = ""; say("Starting");
+  const t0 = Date.now();
+  const tick = setInterval(() => { const c = document.getElementById("clock"); if (c) { const s = Math.round((Date.now() - t0) / 1000); c.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); } }, 500);
+  await stream("/api/generate", { app }, async (ev) => {
+    if (ev.type === "status") say(esc(ev.text));
+    if (ev.type === "search") say("Searching " + esc(ev.query));
+    if (ev.type === "fetch") say("Reading " + esc(ev.url.replace(/^https?:\/\//, "").slice(0, 70)));
+    if (ev.type === "error") say(esc(ev.message), "err");
+    if (ev.type === "guide") {
+      const g = ev.guide, href = "/guide.html#g=" + (await encodeGuide(g));
+      status.innerHTML = "";
+      result.innerHTML = `<div class="panel result">${logo(g)}<div class="grow"><h3>${esc(g.name)}</h3><div class="faint">${esc(g.headline)}</div></div>${label(g.label)}<a class="btn" href="${href}">Open guide</a><button class="ghost" id="add">Add to library</button></div>`;
+      document.getElementById("add").onclick = async (e) => {
+        e.target.disabled = true;
+        const where = await addToLibrary(g);
+        e.target.textContent = where === "shared" ? "Added" : "Saved in this browser";
+        draw();
+      };
     }
-  } catch (err) { add("⚠ " + esc(err.message), "err"); }
-  finally { clearInterval(tick); btn.disabled = false; btn.textContent = "Generate guide"; }
+  });
+  clearInterval(tick); btn.disabled = false;
 };
 </script>
 </body></html>
