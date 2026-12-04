@@ -1,108 +1,67 @@
 # OAuth Setup Guides
 
-Before your agent's users can connect an app, you usually need your own OAuth app registered with that provider. For GitHub that takes five minutes. For Gmail it can mean a paid security assessment and months of waiting. For most of LinkedIn's API it means a partner program you may never get into. Most developers only find out which case they're in halfway through.
+Before your agent's users can connect an app, you need your own OAuth app with that provider. For GitHub that's five minutes. For Gmail it can mean a paid security assessment and months of waiting. For most of LinkedIn it means a partner program. Most developers find out which one halfway through.
 
-This site tells you up front. It has a library of six guides I checked against the providers' own docs, a search box where an agent researches any other app and writes a guide in the same format, and a second agent that prepares the actual setup for you.
+This site tells you up front.
 
-Live: _add Vercel link_
-
-Claude Code wrote most of the code. The scope, the guide format and the calls on evidence are mine.
+Live: https://oauth-setup-guides-oauth-setup-guid.vercel.app
 
 ## What's here
 
-- **Guides.** GitHub, Todoist, Slack, Google Calendar, Gmail and LinkedIn. I picked them to cover the whole range, from no review at all to partner-only access.
-- **Live research.** Type a name or URL and the agent reads the provider's docs. A single status line shows what it's doing, and within a minute or two you get a guide with a shareable link. If it's useful, **Add to library** saves it for everyone.
-- **Prepare my setup.** From any guide, give your product name, domain and use case. A second agent drafts the registration form values, picks the narrowest scopes, writes the privacy policy section, the review justification and a demo video shot list.
-- **Runs.** Every setup you start shows up here with its progress, what the agent prepared, what's waiting on you, and how many days you are into a provider review.
-- **Plan.** Pick the apps you need and it orders them so the longest provider wait starts first.
-- **Method.** How the labels and evidence work, and where my own assumptions turned out to be wrong.
+- **Guides** for GitHub, Todoist, Slack, Google Calendar, Gmail and LinkedIn, picked to cover everything from no review to partner-only.
+- **Live research.** Type any app and an agent reads the provider's docs, tests the provider live and writes a guide in a minute or two. You can add good ones to the shared library.
+- **Prepare my setup.** An agent drafts your form values, scopes, privacy policy section and review answers.
+- **Runs** tracks each setup: what's done, what's waiting on you, and how long you've been in review.
+- **Plan** orders several apps so the longest review starts first.
 
-## How I thought about it
+## Key decisions
 
-Composio lends its own OAuth apps for 139 toolkits and lists 548 where you bring your own. Even with a managed app, most teams eventually want their own: their name on the consent screen, their own scopes and rate limits. So almost everyone does this setup at some point. The form is rarely the hard part. The hard part is not knowing whether you're looking at an afternoon, a month or a dead end.
+**Lead with the answer.** Every guide opens with a label, setup time, approval wait and the main blocker. That's what a developer needs before deciding anything.
 
-That drove most of the decisions.
-
-**Lead with the answer.** I sketched a realistic agent, a to-do app that wanted Notion, Google Calendar, Apple Health, Calm and Substack, and found several of those have no public OAuth at all. So every guide opens with a label, how long your own setup takes, how long the provider makes you wait, and what is most likely to block you. Setup time and approval wait are separate because they're different problems.
-
-**Label by who has to approve you.** I wanted labels that follow how providers actually gate access, not a made-up difficulty score:
+**Label by who has to approve you.**
 
 | Label | Meaning |
 |---|---|
-| Instant | Self-serve. Nobody at the provider approves your app. |
-| Needs Approval | The provider reviews your app (verification, app review, marketplace) before public launch or full rate limits. |
-| Security Review | Approval plus a mandatory security assessment, often third-party and yearly. |
-| Restricted | Partner program or business agreement only. The outcome isn't up to you. |
-| Not supported | No OAuth for third-party developers. |
+| Instant | Self-serve, no approval |
+| Needs Approval | The provider reviews your app |
+| Security Review | Review plus a security audit |
+| Restricted | Partner program only |
+| Not supported | No OAuth for third parties |
 
-Time is shown next to the label, not baked into it. Restricted is kept apart from Security Review on purpose: one is more work, the other isn't your call.
+**Difficulty depends on permissions.** Sending email through Gmail is a light review; reading it needs a yearly audit. So each guide labels every permission separately.
 
-**Difficulty depends on what you ask for.** Sending mail through Gmail is a light review. Reading even the headers needs a yearly security assessment. So each guide breaks permissions down with a label per row. The developer still chooses; the guide shows what each choice costs.
+**Mark how each claim is known.** A number links to the provider's own docs. A dashed dot means unconfirmed. The agent can't cite anything without a URL.
 
-**Show how you know each thing.** A claim with a numbered source is backed by the provider's own docs (hover for the quote). A dashed dot means I couldn't confirm it there. "Tested" is reserved for steps a person actually did. I didn't count "the model said the same thing five times" as verification, because five runs reading the same stale blog post would agree and still be wrong. The live agent can only cite something if it has a source URL, and it can never mark anything tested. If it claims a citation without a URL, the server downgrades it.
+**Let agents attempt, not just read.** Without any account, the agent calls the provider's login endpoint with a fake app, looks for self-registration, and registers a test app where it's allowed. This changed the Todoist guide: its docs only mention the console, but an agent registered an app automatically in under a second. Where that works (Todoist, Notion, Granola), Prepare my setup registers your real app and finishes the run on its own.
 
-**Prepare, don't log in for people.** I considered letting the agent fill in the provider consoles itself and left it out. Developers shouldn't hand a third-party tool their provider passwords, consoles throw CAPTCHAs at automation, and many steps (legal sign-off, domain verification, demo recordings, waiting) can't be delegated anyway. So the agent produces everything that can be written in advance, each step is tagged Automated, Drafted for approval, Requires you or Provider review, and the Runs page tracks the rest.
+**Prepare, don't log in for people.** Developers shouldn't give a third-party tool their passwords, and steps like legal sign-off and waiting can't be delegated. So the agent drafts everything it can and labels each step as automated, drafted for approval, or yours.
 
-**Start the longest wait first.** No one can shorten Google's review, so the only lever is starting early. The plan shows total time with reviews in parallel versus one after another.
+## What I checked
 
-**Keep the guide short.** Edge cases and open questions sit in a collapsed section at the bottom of each guide. The ones that matter most are summarized below.
-
-**Readable by agents too.** Guides download as JSON or Markdown, the library is at `/data/guides.json`, there's an `/llms.txt`, and the APIs can be called directly.
-
-## Where the guides are least sure
-
-The things most likely to catch someone out, and the things I couldn't pin down:
-
-- **Slack.** Since May 29, 2025, unlisted commercial apps get 1 request per minute on message history. That quietly breaks most "summarize my channels" agents. Internal apps aren't affected. Lifting it means a Marketplace listing (10 active installs, then up to ~12 weeks).
-- **Google, before verification.** Testing-mode refresh tokens expire after 7 days, so beta users get logged out weekly. Unverified apps are capped at 100 new users.
-- **Gmail.** `gmail.metadata` and `gmail.compose` are both restricted. Only `gmail.send` stays at the lighter tier. Google doesn't publish what the yearly assessment costs or how long it takes; the 90-day planning figure is my estimate.
-- **Todoist.** Refresh tokens rotate on every use. Fail to store the new one and users get logged out. I found no review step, but the docs don't say outright that there isn't one.
-- **LinkedIn.** Feeds, connections and messages aren't in the open permissions. Partner timelines aren't published, and the Company Page requirement came from help-center search results rather than a page I read in full.
-- **Google Calendar.** I couldn't confirm in the docs how sensitive `calendar.freebusy` and `calendar.app.created` are.
-- **Setup times** are mostly my estimates. Providers rarely publish them.
+- Registered a test app by hand with all six library providers by following the guides. All worked.
+- Live checks by agent: Google, LinkedIn and Todoist reject an unknown app. Todoist and Granola allow automatic registration. All cited sources load.
+- Corrected along the way: Slack throttles unlisted apps to 1 request a minute on message history; Google Calendar review is up to 10 days, not weeks; Gmail send-only is a lighter review; most LinkedIn APIs need a partner program.
 
 ## Running locally
 
-Node 20 or later. An Anthropic API key is only needed for live research and setup prep; the library works without one.
-
 ```bash
 npm install
-cp .env.example .env    # add your key
+cp .env.example .env    # add ANTHROPIC_API_KEY
 npm run dev             # http://localhost:3000
 ```
 
 ## Deploying
 
-Import the repo into Vercel with no framework preset (set Root Directory to this folder if it sits inside a larger repo). Static files are served from `public/`, and each file in `api/` becomes a function. Add `ANTHROPIC_API_KEY` under Environment Variables.
+Import into Vercel with no framework preset and add `ANTHROPIC_API_KEY`. For the shared library, create a Blob store under Storage. Without it, saved guides stay in the visitor's browser.
 
-For a shared library, open the project's **Storage** tab, create a Blob store and connect it. Vercel adds `BLOB_READ_WRITE_TOKEN` and saved guides become visible to everyone. Without it, "Add to library" saves to the visitor's own browser.
+## Next
 
-## How the agents work
-
-**Research (`api/generate.js`).** Claude with web search and page fetching, pointed at the provider's OAuth, scopes and review or partner pages. It returns the guide through a `publish_guide` tool with the same shape as the library, so a generated guide renders exactly like a hand-checked one. It is told to be quick (a few searches and fetches) and is capped at five turns. Each search and page it reads is streamed to the browser. The stream sends a keepalive every few seconds so hosting proxies don't close an idle connection, and the browser retries once if the stream drops before a guide arrives. If the model declines a request, a fallback model picks it up.
-
-**Setup prep (`api/prepare.js`).** Takes a guide plus your product details and returns a structured pack (form fields, scopes with reasons, privacy policy text, review answer, demo script, next steps) using a JSON schema, so the output always fits the Runs page.
-
-**Library (`api/library.js`).** Lists and saves guides in Vercel Blob. It validates the label and size before writing.
-
-Share links carry the whole guide in the URL (compressed), so sharing works without a database.
+- Slack: let the developer paste a short-lived app configuration token so the agent can create the app from a manifest.
+- GitHub: use the app manifest flow, so creating the app is one click to approve.
+- Google and LinkedIn have no way to create an OAuth app except their console, so the agent can only prepare the values.
 
 ## Limitations
 
-- Only GitHub is being tested by hand so far. Everything else is cited or flagged.
-- The research agent reads documentation. It doesn't attempt the setup, so it won't notice a console form that has drifted from the docs.
-- Generated guides vary between runs and are only as good as what the provider documents.
-- Runs live in the browser's local storage, so they don't follow you across devices, and review progress is self-reported (you mark when you submitted).
-- The APIs have no auth or rate limiting. Anyone with the link can spend API credit or add to the shared library. Fine for a demo, not for production.
-- Docs change. Each guide shows the date it was checked.
-
-## Layout
-
-```
-public/              pages, styles, shared JS
-public/data/         guides.json, composio-managed.json
-api/generate.js      research agent
-api/prepare.js       setup prep agent
-api/library.js       shared library (Vercel Blob)
-dev-server.mjs       local server that behaves like Vercel
-```
+- Most providers only check your app after a user signs in, so live checks can't see everything. No app was submitted for provider review, so review times come from the docs.
+- Runs are saved in the browser, not an account.
+- No rate limiting on the APIs, so anyone with the link uses my API credit.

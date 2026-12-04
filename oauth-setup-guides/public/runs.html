@@ -36,8 +36,13 @@ function packHtml(run) {
   if (!p) return `<div class="faint">${active.has(run.id) ? "The agent is drafting your setup." : "No draft yet."}</div>`;
   const copy = (text) => `<button class="ghost small" data-copy="${esc(text)}">Copy</button>`;
   const doc = (title, text) => text ? `<div class="sect"><span>${title}</span>${copy(text)}</div><div class="doc">${esc(text)}</div>` : "";
-  return `
-    <div class="sect"><span>Registration form</span></div>
+  const reg = run.registered ? `
+    <div class="sect"><span>Registered automatically</span></div>
+    <div class="kv"><span class="k">Client ID</span><span class="v">${esc(run.registered.client_id)}</span>${copy(run.registered.client_id)}</div>
+    <div class="kv"><span class="k">Redirect URL</span><span class="v">${esc(run.registered.redirect)}</span>${copy(run.registered.redirect)}</div>
+    <div class="kv"><span class="k">Client type</span><span class="v">Public client, no secret. Use PKCE.</span><span></span></div>` : "";
+  return reg + `
+    <div class="sect"><span>Registration form${run.registered ? " (only if you'd rather use the console)" : ""}</span></div>
     ${(p.form_fields || []).map((f) => `<div class="kv"><span class="k">${esc(f.field)}</span><span class="v">${esc(f.value)}</span>${copy(f.value)}</div>`).join("")}
     <div class="sect"><span>Scopes</span>${copy((p.scopes || []).map((s) => s.scope).join(" "))}</div>
     ${(p.scopes || []).map((s) => `<div class="kv"><span class="v">${esc(s.scope)}</span><span class="faint">${esc(s.why)}</span><span></span></div>`).join("")}
@@ -60,7 +65,7 @@ function render() {
         <div>${packHtml(run)}</div>
         <div>
           <div class="sect"><span>Checklist</span></div>
-          ${run.steps.map((s, i) => `<label class="check ${s.done ? "done" : ""}"><input type="checkbox" data-step="${i}" ${s.done ? "checked" : ""}><span>${esc(s.title)}</span></label>`).join("")}
+          ${run.steps.map((s, i) => `<label class="check ${s.done ? "done" : ""}"><input type="checkbox" data-step="${i}" ${s.done ? "checked" : ""}><span>${esc(s.title)}${s.auto ? ' <span class="faint">· done by agent</span>' : ""}</span></label>`).join("")}
           <div style="display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap">
             ${canSubmit ? `<button class="small" data-submit>Mark submitted for review</button>` : ""}
             ${retry ? `<button class="small" data-retry>Retry agent</button>` : ""}
@@ -74,6 +79,24 @@ function render() {
   }).join("");
 }
 
+const REG_STEP = /regist|console|create (the|an|your) app|client id|fill in the form/i;
+
+// where the live check proved self-registration works, the agent registers the real app
+async function register(run) {
+  const check = (run.guide.probe?.checks || []).find((c) => c.kind === "register" && c.result === "pass");
+  if (!check) return;
+  const fromPack = (run.pack?.form_fields || []).find((f) => /redirect|callback/i.test(f.field) && /^https?:\/\//.test(f.value));
+  const redirect = fromPack ? fromPack.value : `https://${run.domain.replace(/^https?:\/\//, "").replace(/\/.*$/, "")}/oauth/callback`;
+  note(run, `Registering ${run.product} with ${run.guide.name}`); persist(); render();
+  try {
+    const r = await (await fetch("/api/register", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ registration_endpoint: check.target, client_name: run.product, redirect_uri: redirect }) })).json();
+    if (!r.ok) { note(run, `Automatic registration failed (${r.error}). Register by hand`); return; }
+    run.registered = { client_id: r.client_id, redirect, at: Date.now() };
+    note(run, `Registered the app automatically in ${r.secs}s. Client ID ready`);
+    run.steps.forEach((s) => { if (!s.done && REG_STEP.test(s.title)) { s.done = true; s.auto = true; note(run, "Done by agent: " + s.title); } });
+  } catch { note(run, "Automatic registration failed. Register by hand"); }
+}
+
 async function start(run) {
   active.add(run.id); run.state = "working"; note(run, "Agent started"); persist(); render();
   await stream("/api/prepare", { guide: run.guide, product: run.product, domain: run.domain, useCase: run.useCase }, (ev) => {
@@ -81,12 +104,15 @@ async function start(run) {
     if (ev.type === "error") { run.state = "error"; note(run, "Failed: " + ev.message); }
     if (ev.type === "pack") {
       run.pack = ev.pack; run.state = "ready";
-      run.steps.forEach((s) => { if (s.who === "agent") s.done = true; });
-      const left = run.steps.filter((s) => !s.done).length;
-      note(run, `Draft ready. ${left} step${left === 1 ? "" : "s"} need${left === 1 ? "s" : ""} you`);
+      run.steps.forEach((s) => { if (s.who === "agent" && !REG_STEP.test(s.title)) s.done = true; });
     }
     persist(); render();
   }, ["pack", "error"]);
+  if (run.pack) {
+    await register(run);
+    const left = run.steps.filter((s) => !s.done).length;
+    note(run, left ? `Draft ready. ${left} step${left === 1 ? "" : "s"} need${left === 1 ? "s" : ""} you` : "All steps done by the agent");
+  }
   active.delete(run.id); persist(); render();
 }
 

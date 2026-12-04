@@ -9,3 +9,5 @@ Each guide has: label (Instant | Needs Approval | Security Review | Restricted |
 - Generate a new guide: POST /api/generate with JSON {"app": "<name or URL>"}. Returns Server-Sent Events; the final event has type "guide".
 - Prepare a setup: POST /api/prepare with {"guide": <guide>, "product", "domain", "useCase"}. Returns SSE; the final event has type "pack" (form fields, scopes, privacy policy section, review answer, demo script, next steps).
 - Shared library: GET /api/library
+
+- POST /api/probe {guide}: re-run live checks (authorization endpoint, discovery, dynamic client registration, source links) and return the guide with a probe field.

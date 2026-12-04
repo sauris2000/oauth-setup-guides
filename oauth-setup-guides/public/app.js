@@ -1,6 +1,6 @@
 export const LABELS = {
   "Instant": { cls: "l-instant", tip: "Self-serve. No one at the provider approves your app before real users connect." },
-  "Needs Approval": { cls: "l-approval", tip: "The provider must approve your app (verification, app review or marketplace listing) before public launch or full limits." },
+  "Needs Approval": { cls: "l-approval", tip: "Someone at the provider reviews and approves your app before real users can use it. No security audit." },
   "Security Review": { cls: "l-security", tip: "Approval plus a mandatory security assessment, often by a third party and renewed yearly." },
   "Restricted": { cls: "l-restricted", tip: "Access only through a partner program or business agreement. The outcome isn't up to you." },
   "Not supported": { cls: "l-unsupported", tip: "No OAuth for third-party developers." },
@@ -20,7 +20,7 @@ export function logo(g, size = "") {
 
 export function nav(active) {
   const link = (href, text, key) => `<a href="${href}" class="${active === key ? "on" : ""}">${text}</a>`;
-  return `<header class="nav"><a class="brand" href="/"><span class="mark"></span>OAuth Setup Guides</a><nav>${link("/", "Guides", "home")}${link("/plan.html", "Plan", "plan")}${link("/runs.html", "Runs", "runs")}${link("/evidence.html", "Method", "method")}</nav></header>`;
+  return `<header class="nav"><a class="brand" href="/"><span class="mark"></span>OAuth Setup Guides</a><nav>${link("/", "Guides", "home")}${link("/plan.html", "Plan", "plan")}${link("/runs.html", "Runs", "runs")}</nav></header>`;
 }
 
 // ---------- data ----------
@@ -118,7 +118,7 @@ export function renderGuide(g, el, managed) {
       if (i < 0) { sources.push({ url, quote: ev.quote }); i = sources.length - 1; }
       return `<sup class="src"><a href="${esc(url)}" target="_blank" rel="noopener" title="${esc(ev.quote || host(url))}">${i + 1}</a></sup>`;
     }
-    return `<span class="unv" title="Not confirmed in the provider's docs"></span>`;
+    return `<span class="unv" title="${ev.broken ? "Source link is broken, so this is no longer counted as cited" : "Not confirmed in the provider's docs"}"></span>`;
   };
   const isManaged = managed.includes((g.name || "").toLowerCase());
   const icon = { required: ["yes", "✓"], not_required: ["no", "–"], depends: ["maybe", "~"] };
@@ -136,11 +136,16 @@ export function renderGuide(g, el, managed) {
     <div class="actions">
       <button id="prep">Prepare my setup</button>
       <button class="ghost" id="share">Copy link</button>
-      <button class="ghost" id="md">Markdown</button>
+      <button class="ghost" id="md" title="Copies the guide as Markdown, ready to paste into a coding agent">Copy for agent</button>
       <button class="ghost" id="json">JSON</button>
       ${isManaged ? `<span class="tag" title="You can launch on Composio's app while yours is in review">Composio managed app available</span>` : ""}
       ${g.source === "agent" ? `<span class="tag">Researched by agent · ${esc(g.checked)}</span>` : ""}
     </div>
+
+    <h2>Steps</h2>
+    <div class="panel"><ol class="steps">
+      ${(g.steps || []).map((s, i) => `<li><span class="n">${i + 1}</span><div><div>${esc(s.title)}${ref(s.evidence)}</div>${s.detail ? `<div class="d">${esc(s.detail)}</div>` : ""}</div><span class="owner ${esc(s.who)}">${OWNER[s.who] || ""}</span></li>`).join("")}
+    </ol></div>
 
     <h2>Permissions</h2>
     <div class="panel"><table>
@@ -153,10 +158,8 @@ export function renderGuide(g, el, managed) {
       ${(g.requirements || []).map((r) => { const [c, s] = icon[r.status] || icon.depends; return `<div><span class="ic ${c}">${s}</span><div>${esc(r.item)}${ref(r.evidence)}<span class="sm">${reqText[r.status] || ""}${r.note ? " · " + esc(r.note) : ""}</span></div></div>`; }).join("")}
     </div>
 
-    <h2>Steps</h2>
-    <div class="panel"><ol class="steps">
-      ${(g.steps || []).map((s, i) => `<li><span class="n">${i + 1}</span><div><div>${esc(s.title)}${ref(s.evidence)}</div>${s.detail ? `<div class="d">${esc(s.detail)}</div>` : ""}</div><span class="owner ${esc(s.who)}">${OWNER[s.who] || ""}</span></li>`).join("")}
-    </ol></div>
+    <h2>Live checks</h2>
+    <div class="panel" id="checks">${checksHtml(g.probe)}</div>
     ${notes.length ? `<details class="more"><summary>Edge cases and open questions (${notes.length})</summary><ul>${notes.map((n) => `<li>${n}</li>`).join("")}</ul></details>` : ""}
 
     ${sources.length ? `<h2>Sources</h2><div class="panel"><ol class="sources">${sources.map((s) => `<li><img src="https://www.google.com/s2/favicons?domain=${esc(host(s.url))}&sz=32" alt=""><a href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.quote || "")}">${esc(s.url.replace(/^https?:\/\//, ""))}</a></li>`).join("")}</ol></div>` : ""}
@@ -181,6 +184,16 @@ export function renderGuide(g, el, managed) {
     const run = createRun(g, v("#pName") || "My product", v("#pDomain") || "example.com", v("#pUse"));
     location.href = "/runs.html#" + run.id;
   };
+  el.querySelector("#checks").onclick = async (e) => {
+    if (!e.target.matches("[data-rerun]")) return;
+    e.target.disabled = true; e.target.textContent = "Running";
+    try {
+      const r = await fetch("/api/probe", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ guide: g }) });
+      const out = await r.json();
+      if (out.guide) { Object.assign(g, out.guide); renderGuide(g, el, managed); return; }
+    } catch {}
+    e.target.disabled = false; e.target.textContent = "Couldn't run. Retry";
+  };
   const flash = (b, t) => { const o = b.textContent; b.textContent = t; setTimeout(() => (b.textContent = o), 1400); };
   el.querySelector("#share").onclick = async (e) => {
     const url = g.source === "agent" && !location.hash ? location.origin + "/guide.html#g=" + (await encodeGuide(g)) : location.href;
@@ -192,6 +205,19 @@ export function renderGuide(g, el, managed) {
     a.href = URL.createObjectURL(new Blob([JSON.stringify(g, null, 2)], { type: "application/json" }));
     a.download = `${g.slug}-oauth-guide.json`; a.click();
   };
+}
+
+const KIND = { authorize: "Authorization endpoint", discovery: "Discovery document", register: "Automatic registration", mcp: "MCP server" };
+const MARK = { pass: ["ok", "✓"], fail: ["bad", "✕"], info: ["neu", "•"] };
+function checksHtml(p) {
+  const rerun = `<button class="ghost small" data-rerun>${p ? "Run again" : "Run checks"}</button>`;
+  if (!p || !p.checks) return `<div class="chk-foot"><span class="faint">Not run yet. Calls the provider with no account and checks every source link.</span>${rerun}</div>`;
+  const live = p.checks.filter((c) => c.kind !== "source"), src = p.checks.filter((c) => c.kind === "source");
+  const ok = src.filter((c) => c.result === "pass").length, bad = src.filter((c) => c.result === "fail");
+  const row = (c, title) => { const [cls, sym] = MARK[c.result] || MARK.info; return `<div class="chk"><span class="ic ${cls}">${sym}</span><div><b>${esc(title)}</b><span class="sm">${esc(c.text)}</span></div><code>${esc(host(c.target) || "")}</code></div>`; };
+  const srcRow = src.length ? row({ result: bad.length ? "fail" : "pass", target: "", text: `${ok} of ${src.length} load${bad.length ? `. Broken: ${bad.map((b) => host(b.target)).join(", ")}, no longer counted as cited` : ""}${src.length - ok - bad.length ? `. ${src.length - ok - bad.length} block automated checks` : ""}.` }, "Source links") : "";
+  const when = new Date(p.ran).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return live.map((c) => row(c, KIND[c.kind] || c.kind)).join("") + srcRow + `<div class="chk-foot"><span class="faint">Run ${esc(when)} with no account or credentials</span>${rerun}</div>`;
 }
 
 export function toMarkdown(g) {
