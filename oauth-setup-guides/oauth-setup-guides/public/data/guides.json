@@ -1,0 +1,1179 @@
+[
+  {
+    "slug": "github",
+    "name": "GitHub",
+    "website": "https://github.com",
+    "label": "Instant",
+    "headline": "About 5 minutes of setup. No review by GitHub.",
+    "feasibility": "Yes. Any GitHub account can register an OAuth app through a self-serve form.",
+    "setup_time": "~5 min",
+    "approval_wait": "None",
+    "setup_minutes": 5,
+    "wait_days_max": 0,
+    "main_blocker": "None. Only a GitHub login is needed.",
+    "permissions": [
+      {
+        "need": "Identify the user (name, email)",
+        "scopes": "read:user, user:email",
+        "label": "Instant",
+        "note": "No review for any scope.",
+        "evidence": {
+          "type": "unverified",
+          "url": "",
+          "quote": "Scope names from general knowledge; the creation page does not list scopes."
+        }
+      },
+      {
+        "need": "Read or write repositories",
+        "scopes": "repo (or public_repo)",
+        "label": "Instant",
+        "note": "Broad scope. Users see it on the consent screen, so ask only if you need it.",
+        "evidence": {
+          "type": "unverified",
+          "url": "",
+          "quote": ""
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "item": "Privacy policy",
+        "status": "not_required",
+        "note": "The form does not ask for one.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+          "quote": "Required fields: application name, homepage URL, authorization callback URL."
+        }
+      },
+      {
+        "item": "Verified domain",
+        "status": "not_required",
+        "note": "Any homepage URL is accepted.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+          "quote": ""
+        }
+      },
+      {
+        "item": "Provider review",
+        "status": "not_required",
+        "note": "The docs describe no review step.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+          "quote": ""
+        }
+      },
+      {
+        "item": "Business verification",
+        "status": "not_required",
+        "note": "",
+        "evidence": {
+          "type": "cited",
+          "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+          "quote": ""
+        }
+      }
+    ],
+    "steps": [
+      {
+        "title": "Open Settings, then Developer settings, then OAuth Apps",
+        "detail": "Profile menu (top right), Settings, Developer settings in the left sidebar, OAuth Apps, then New OAuth App (or 'Register a new application' if it's your first).",
+        "who": "human",
+        "evidence": {
+          "type": "cited",
+          "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+          "quote": ""
+        }
+      },
+      {
+        "title": "Fill in the form",
+        "detail": "Application name, Homepage URL and Authorization callback URL are required. Description is optional. The agent prepares these values for you.",
+        "who": "agent_then_human",
+        "evidence": {
+          "type": "cited",
+          "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+          "quote": ""
+        }
+      },
+      {
+        "title": "Check 'Expire user access tokens'",
+        "detail": "On by default. Leave it on if your app can refresh tokens. Clear it only if it can't yet.",
+        "who": "human",
+        "evidence": {
+          "type": "cited",
+          "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+          "quote": ""
+        }
+      },
+      {
+        "title": "Register, then copy the client ID and generate a client secret",
+        "detail": "Store the secret in your secrets manager, never in code. Paste both into your auth provider (for example a Composio custom auth config).",
+        "who": "human",
+        "evidence": {
+          "type": "cited",
+          "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+          "quote": ""
+        }
+      }
+    ],
+    "gotchas": [
+      {
+        "text": "Up to 10 callback URLs per app. Add your local, staging and production callbacks to the same app.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+          "quote": "You can enter up to 10 callback URLs."
+        }
+      },
+      {
+        "text": "Everything in the app's form is public. Don't put internal names or URLs there.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+          "quote": "Only use information in your OAuth app that you consider public."
+        }
+      },
+      {
+        "text": "GitHub also offers 'GitHub Apps', with finer permissions and per-repository installs. For a simple 'act as this user' agent, an OAuth app is enough.",
+        "evidence": {
+          "type": "unverified",
+          "url": "",
+          "quote": ""
+        }
+      }
+    ],
+    "agent_can": [
+      "Prepare the app name, homepage and callback URLs",
+      "Pick the narrowest scopes for what your agent does",
+      "Write the setup checklist for your team"
+    ],
+    "human_must": [
+      "Log in to GitHub",
+      "Click Register",
+      "Generate and store the client secret"
+    ],
+    "uncertain": [
+      "The 5 minute estimate is pending a real setup test."
+    ],
+    "prep": {
+      "scopes": "read:user user:email",
+      "review_answer": ""
+    },
+    "checked": "2026-12-04",
+    "source": "library"
+  },
+  {
+    "slug": "todoist",
+    "name": "Todoist",
+    "website": "https://todoist.com",
+    "label": "Instant",
+    "headline": "About 10 minutes of setup. No review step in the docs.",
+    "feasibility": "Yes. Register an app in Todoist's App Management Console.",
+    "setup_time": "~10 min",
+    "approval_wait": "None",
+    "setup_minutes": 10,
+    "wait_days_max": 0,
+    "main_blocker": "None. Only a Todoist login is needed.",
+    "permissions": [
+      {
+        "need": "Only add new tasks",
+        "scopes": "task:add",
+        "label": "Instant",
+        "note": "Can't read or change existing data. Best for 'capture' agents.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://developer.todoist.com/api/v1/authorization.md",
+          "quote": "cannot read or modify any existing data"
+        }
+      },
+      {
+        "need": "Read tasks and projects",
+        "scopes": "data:read",
+        "label": "Instant",
+        "note": "",
+        "evidence": {
+          "type": "cited",
+          "url": "https://developer.todoist.com/api/v1/authorization.md",
+          "quote": ""
+        }
+      },
+      {
+        "need": "Read and write",
+        "scopes": "data:read_write",
+        "label": "Instant",
+        "note": "Includes task:add and data:read.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://developer.todoist.com/api/v1/authorization.md",
+          "quote": ""
+        }
+      },
+      {
+        "need": "Delete tasks or projects",
+        "scopes": "data:delete, project:delete",
+        "label": "Instant",
+        "note": "Separate scopes. Ask only if your agent truly deletes things.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://developer.todoist.com/api/v1/authorization.md",
+          "quote": ""
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "item": "Redirect URL",
+        "status": "required",
+        "note": "At least one valid OAuth redirect URL.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://developer.todoist.com/api/v1/authorization.md",
+          "quote": "configure one or more valid OAuth2 redirect URLs"
+        }
+      },
+      {
+        "item": "Provider review",
+        "status": "not_required",
+        "note": "No review step is described in the docs. Absence isn't proof, so treat this as likely, not certain.",
+        "evidence": {
+          "type": "unverified",
+          "url": "https://developer.todoist.com/api/v1/authorization.md",
+          "quote": ""
+        }
+      },
+      {
+        "item": "Privacy policy",
+        "status": "depends",
+        "note": "Not mentioned for registration. Listing in Todoist's integrations directory may need more.",
+        "evidence": {
+          "type": "unverified",
+          "url": "",
+          "quote": ""
+        }
+      }
+    ],
+    "steps": [
+      {
+        "title": "Open the App Management Console",
+        "detail": "app.todoist.com/app/settings/integrations/app-management, while logged in.",
+        "who": "human",
+        "evidence": {
+          "type": "cited",
+          "url": "https://developer.todoist.com/api/v1/authorization.md",
+          "quote": ""
+        }
+      },
+      {
+        "title": "Create the app and add redirect URLs",
+        "detail": "The agent prepares the app name and redirect URL for you.",
+        "who": "agent_then_human",
+        "evidence": {
+          "type": "cited",
+          "url": "https://developer.todoist.com/api/v1/authorization.md",
+          "quote": ""
+        }
+      },
+      {
+        "title": "Copy the Client ID and Client Secret",
+        "detail": "Store the secret safely.",
+        "who": "human",
+        "evidence": {
+          "type": "cited",
+          "url": "https://developer.todoist.com/api/v1/authorization.md",
+          "quote": "assigned a unique Client ID and Client Secret"
+        }
+      },
+      {
+        "title": "Handle token refresh",
+        "detail": "New apps get access tokens that expire after 1 hour, plus rotating refresh tokens. Your integration must refresh them.",
+        "who": "agent",
+        "evidence": {
+          "type": "cited",
+          "url": "https://developer.todoist.com/api/v1/authorization.md",
+          "quote": "expire one hour after they are issued"
+        }
+      }
+    ],
+    "gotchas": [
+      {
+        "text": "Refresh tokens rotate on every refresh. Save the new one each time or users get logged out.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://developer.todoist.com/api/v1/authorization.md",
+          "quote": ""
+        }
+      },
+      {
+        "text": "If you have several redirect URLs, redirect_uri becomes required in the authorization request.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://developer.todoist.com/api/v1/authorization.md",
+          "quote": ""
+        }
+      },
+      {
+        "text": "Turning on refresh tokens for an older app can't be undone.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://developer.todoist.com/api/v1/authorization.md",
+          "quote": "Once enabled, the setting cannot be disabled."
+        }
+      }
+    ],
+    "agent_can": [
+      "Prepare app name and redirect URL",
+      "Choose the narrowest scope (often task:add or data:read)",
+      "Implement token refresh logic"
+    ],
+    "human_must": [
+      "Log in to Todoist",
+      "Create the app",
+      "Store the client secret"
+    ],
+    "uncertain": [
+      "The console's exact form fields aren't documented.",
+      "No review step was found, but the docs don't explicitly say there is none."
+    ],
+    "prep": {
+      "scopes": "data:read",
+      "review_answer": ""
+    },
+    "checked": "2026-12-04",
+    "source": "library"
+  },
+  {
+    "slug": "slack",
+    "name": "Slack",
+    "website": "https://slack.com",
+    "label": "Needs Approval",
+    "headline": "Under an hour to set up and distribute. Reading message history at scale needs Slack Marketplace approval: 10+ active installs, then up to ~12 weeks of review.",
+    "feasibility": "Yes. Create an app, then activate public distribution. No review is needed to let other workspaces install it.",
+    "setup_time": "30 to 60 min",
+    "approval_wait": "Marketplace: up to ~12 weeks",
+    "setup_minutes": 45,
+    "wait_days_max": 80,
+    "main_blocker": "Unlisted commercial apps are limited to 1 request per minute on message history.",
+    "permissions": [
+      {
+        "need": "Post messages, read channel list",
+        "scopes": "chat:write, channels:read",
+        "label": "Instant",
+        "note": "Works fine as an unlisted app.",
+        "evidence": {
+          "type": "unverified",
+          "url": "",
+          "quote": "Scope names from general knowledge."
+        }
+      },
+      {
+        "need": "Read message history (most AI agents)",
+        "scopes": "channels:history (conversations.history / replies)",
+        "label": "Needs Approval",
+        "note": "Unlisted commercial apps get 1 request per minute and 15 messages per request. Marketplace apps keep normal limits.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps",
+          "quote": "allow 1 request per minute and will return a maximum of 15 objects"
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "item": "HTTPS redirect URLs",
+        "status": "required",
+        "note": "SSL is required on OAuth redirect URLs and event URLs to distribute.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://docs.slack.dev/distribution/",
+          "quote": ""
+        }
+      },
+      {
+        "item": "Review to distribute",
+        "status": "not_required",
+        "note": "Complete the checklist and click Activate Public Distribution.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://docs.slack.dev/distribution/",
+          "quote": ""
+        }
+      },
+      {
+        "item": "Marketplace listing",
+        "status": "depends",
+        "note": "Needed for normal rate limits on message history if you distribute commercially. Requires 10+ active workspaces and a demo video.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+          "quote": "installed on 10 or more active workspaces"
+        }
+      },
+      {
+        "item": "Demo video",
+        "status": "depends",
+        "note": "Only for Marketplace submission.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+          "quote": "A short video demo is required for new submissions"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "title": "Create the app at api.slack.com/apps",
+        "detail": "Pick 'From scratch' and a development workspace.",
+        "who": "human",
+        "evidence": {
+          "type": "unverified",
+          "url": "",
+          "quote": ""
+        }
+      },
+      {
+        "title": "Add scopes and an HTTPS redirect URL",
+        "detail": "Under OAuth & Permissions. The agent prepares the minimal scope list.",
+        "who": "agent_then_human",
+        "evidence": {
+          "type": "cited",
+          "url": "https://docs.slack.dev/distribution/",
+          "quote": ""
+        }
+      },
+      {
+        "title": "Activate Public Distribution",
+        "detail": "Under Manage Distribution, complete the checklist. You get an 'Add to Slack' button and a shareable install URL.",
+        "who": "human",
+        "evidence": {
+          "type": "cited",
+          "url": "https://docs.slack.dev/distribution/",
+          "quote": ""
+        }
+      },
+      {
+        "title": "Decide: unlisted or Marketplace",
+        "detail": "If your agent reads message history for many customers, plan for Marketplace. Start collecting 10 active installs early.",
+        "who": "human",
+        "evidence": {
+          "type": "cited",
+          "url": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps",
+          "quote": ""
+        }
+      },
+      {
+        "title": "Wait for Marketplace review (if needed)",
+        "detail": "Preliminary feedback within about 10 business days, functional review up to 10 weeks. Slack can't speed it up.",
+        "who": "wait",
+        "evidence": {
+          "type": "cited",
+          "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+          "quote": "up to 10 weeks for new submissions"
+        }
+      }
+    ],
+    "gotchas": [
+      {
+        "text": "Since May 29, 2025, new unlisted commercial apps are throttled to 1 request per minute on conversations.history and conversations.replies. That breaks most 'summarize my channels' agents.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps",
+          "quote": ""
+        }
+      },
+      {
+        "text": "Apps built only for your own company (internal) aren't affected by the throttle.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps",
+          "quote": "Internal customer-built applications are not impacted"
+        }
+      },
+      {
+        "text": "Marketplace reviewers can't log in to your Slack. Prepare a test account with dummy data.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+          "quote": ""
+        }
+      },
+      {
+        "text": "Composio's own docs show the same trade-off: their approved Slack app has higher limits but fewer message triggers.",
+        "evidence": {
+          "type": "unverified",
+          "url": "",
+          "quote": "From Composio's Managed OAuth apps docs page (URL not recorded)."
+        }
+      }
+    ],
+    "agent_can": [
+      "Prepare the scope list and redirect URL",
+      "Draft the Marketplace listing and demo script",
+      "Track the 10-install requirement"
+    ],
+    "human_must": [
+      "Log in and create the app",
+      "Activate distribution",
+      "Get 10 real workspaces to install",
+      "Record the demo video",
+      "Wait for review"
+    ],
+    "uncertain": [
+      "Exact Slack scope names were not re-checked today.",
+      "The total wait combines two published maximums; real timings vary with volume."
+    ],
+    "prep": {
+      "scopes": "chat:write channels:read channels:history",
+      "review_answer": ""
+    },
+    "checked": "2026-12-04",
+    "source": "library"
+  },
+  {
+    "slug": "google-calendar",
+    "name": "Google Calendar",
+    "website": "https://calendar.google.com",
+    "label": "Needs Approval",
+    "headline": "1 to 2 hours of setup, then up to ~10 days of Google review before anyone outside your test list can connect.",
+    "feasibility": "Yes, but reading or writing events uses 'sensitive' scopes, which need Google verification before public launch.",
+    "setup_time": "1 to 2 hours",
+    "approval_wait": "Up to 10 days",
+    "setup_minutes": 90,
+    "wait_days_max": 10,
+    "main_blocker": "Google verification: privacy policy on a verified domain, plus a demo video.",
+    "permissions": [
+      {
+        "need": "Read events",
+        "scopes": "calendar.readonly or calendar.events.readonly",
+        "label": "Needs Approval",
+        "note": "Google gives 'reading events stored in Google Calendar' as an example of sensitive use.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification",
+          "quote": "reading events stored in Google Calendar"
+        }
+      },
+      {
+        "need": "Create or edit events",
+        "scopes": "calendar.events or calendar",
+        "label": "Needs Approval",
+        "note": "Also sensitive. Ask for calendar.events rather than full calendar if you only touch events.",
+        "evidence": {
+          "type": "unverified",
+          "url": "",
+          "quote": "Classification inferred; confirm with the sensitive-scope indicator in Cloud Console."
+        }
+      },
+      {
+        "need": "Only see free/busy, or manage calendars your app created",
+        "scopes": "calendar.freebusy, calendar.app.created",
+        "label": "Instant",
+        "note": "Narrower scopes may avoid sensitive review. Not confirmed: check the Cloud Console indicator.",
+        "evidence": {
+          "type": "unverified",
+          "url": "https://developers.google.com/workspace/calendar/api/auth",
+          "quote": ""
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "item": "Privacy policy",
+        "status": "required",
+        "note": "Hosted on your homepage's domain, linked from homepage and consent screen.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://support.google.com/cloud/answer/13464321",
+          "quote": ""
+        }
+      },
+      {
+        "item": "Verified domain",
+        "status": "required",
+        "note": "Each authorized domain verified in Google Search Console.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://support.google.com/cloud/answer/13464321",
+          "quote": ""
+        }
+      },
+      {
+        "item": "Demo video",
+        "status": "required",
+        "note": "Unlisted YouTube video showing the full consent flow, your client ID in the address bar, and how each scope is used.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification",
+          "quote": ""
+        }
+      },
+      {
+        "item": "Scope justification",
+        "status": "required",
+        "note": "Explain why a narrower scope won't work.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification",
+          "quote": "Prepare a detailed justification for each requested sensitive scope"
+        }
+      },
+      {
+        "item": "Security assessment",
+        "status": "not_required",
+        "note": "Only for restricted scopes (Calendar scopes are not restricted).",
+        "evidence": {
+          "type": "cited",
+          "url": "https://support.google.com/cloud/answer/13464321",
+          "quote": ""
+        }
+      }
+    ],
+    "steps": [
+      {
+        "title": "Create a Google Cloud project and enable the Calendar API",
+        "detail": "console.cloud.google.com",
+        "who": "human",
+        "evidence": {
+          "type": "unverified",
+          "url": "",
+          "quote": ""
+        }
+      },
+      {
+        "title": "Configure the OAuth consent screen",
+        "detail": "App name, support email, homepage, privacy policy link, authorized domains. The agent drafts all text.",
+        "who": "agent_then_human",
+        "evidence": {
+          "type": "cited",
+          "url": "https://support.google.com/cloud/answer/13464321",
+          "quote": ""
+        }
+      },
+      {
+        "title": "Verify your domain in Google Search Console",
+        "detail": "Needs DNS access to your domain.",
+        "who": "human",
+        "evidence": {
+          "type": "cited",
+          "url": "https://support.google.com/cloud/answer/13464321",
+          "quote": ""
+        }
+      },
+      {
+        "title": "Create OAuth client credentials (Web application)",
+        "detail": "Add your redirect URIs, copy client ID and secret.",
+        "who": "human",
+        "evidence": {
+          "type": "unverified",
+          "url": "",
+          "quote": ""
+        }
+      },
+      {
+        "title": "Build and test in 'Testing' mode",
+        "detail": "Only listed test users can connect, and their refresh tokens expire after 7 days.",
+        "who": "agent",
+        "evidence": {
+          "type": "cited",
+          "url": "https://developers.google.com/identity/protocols/oauth2",
+          "quote": ""
+        }
+      },
+      {
+        "title": "Record the demo video and write scope justifications",
+        "detail": "The agent writes the script and justification text; you record and approve.",
+        "who": "agent_then_human",
+        "evidence": {
+          "type": "cited",
+          "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification",
+          "quote": ""
+        }
+      },
+      {
+        "title": "Publish branding, then submit for verification",
+        "detail": "Brand verification results are valid for 7 days, so submit right after.",
+        "who": "human",
+        "evidence": {
+          "type": "cited",
+          "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification",
+          "quote": ""
+        }
+      },
+      {
+        "title": "Wait for Google",
+        "detail": "Google says up to 10 days for sensitive scope verification.",
+        "who": "wait",
+        "evidence": {
+          "type": "cited",
+          "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification",
+          "quote": "can take up to 10 days to complete"
+        }
+      }
+    ],
+    "gotchas": [
+      {
+        "text": "Testing mode refresh tokens expire in 7 days, so beta users get logged out weekly. Don't mistake this for a bug.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://developers.google.com/identity/protocols/oauth2",
+          "quote": ""
+        }
+      },
+      {
+        "text": "Unverified apps show an 'unverified app' warning and are capped at 100 new users.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://support.google.com/cloud/answer/7454865",
+          "quote": "100 new users in total"
+        }
+      },
+      {
+        "text": "Your homepage can't be just a login page.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://support.google.com/cloud/answer/13464321",
+          "quote": "Your homepage can not be only a login page."
+        }
+      }
+    ],
+    "agent_can": [
+      "Pick the narrowest Calendar scope",
+      "Draft consent screen text and privacy policy",
+      "Write scope justifications",
+      "Write the demo video script",
+      "Build and test in Testing mode"
+    ],
+    "human_must": [
+      "Own and verify the domain (DNS)",
+      "Approve the privacy policy",
+      "Record the demo video",
+      "Submit for verification",
+      "Wait for Google"
+    ],
+    "uncertain": [
+      "Exact sensitivity of calendar.freebusy and calendar.app.created wasn't confirmed in docs.",
+      "Google also says verification can take 'several months' in some cases."
+    ],
+    "prep": {
+      "scopes": "https://www.googleapis.com/auth/calendar.events.readonly",
+      "review_answer": "Our app reads the user's calendar events to show their upcoming schedule and suggest focus time inside our product. We only read events; we never create, edit or delete them, so we request calendar.events.readonly instead of the full calendar scope. Data is used only to provide this user-facing feature and is not sold or used for ads."
+    },
+    "checked": "2026-12-04",
+    "source": "library"
+  },
+  {
+    "slug": "gmail",
+    "name": "Gmail",
+    "website": "https://mail.google.com",
+    "label": "Security Review",
+    "headline": "Reading email is 'restricted': Google verification plus an annual third-party security assessment. Plan for weeks to months.",
+    "feasibility": "Yes, but almost every useful read scope is restricted. Sending only (gmail.send) is lighter.",
+    "setup_time": "2 to 4 hours",
+    "approval_wait": "Weeks to months",
+    "setup_minutes": 180,
+    "wait_days_max": 90,
+    "main_blocker": "Annual CASA security assessment for restricted scopes.",
+    "permissions": [
+      {
+        "need": "Only send email",
+        "scopes": "gmail.send",
+        "label": "Needs Approval",
+        "note": "Sensitive, not restricted. No security assessment.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://developers.google.com/workspace/gmail/api/auth/scopes",
+          "quote": ""
+        }
+      },
+      {
+        "need": "Manage labels only",
+        "scopes": "gmail.labels",
+        "label": "Instant",
+        "note": "Non-sensitive.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://developers.google.com/workspace/gmail/api/auth/scopes",
+          "quote": ""
+        }
+      },
+      {
+        "need": "Read email (most AI agents)",
+        "scopes": "gmail.readonly, gmail.modify, gmail.metadata",
+        "label": "Security Review",
+        "note": "All restricted. Even metadata-only is restricted.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://developers.google.com/workspace/gmail/api/auth/scopes",
+          "quote": "These scopes provide wide access to Google user data"
+        }
+      },
+      {
+        "need": "Draft emails",
+        "scopes": "gmail.compose",
+        "label": "Security Review",
+        "note": "Restricted, surprisingly.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://developers.google.com/workspace/gmail/api/auth/scopes",
+          "quote": ""
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "item": "Privacy policy",
+        "status": "required",
+        "note": "Must disclose how Google user data is accessed, used, stored and shared.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://support.google.com/cloud/answer/13464321",
+          "quote": ""
+        }
+      },
+      {
+        "item": "Verified domain",
+        "status": "required",
+        "note": "",
+        "evidence": {
+          "type": "cited",
+          "url": "https://support.google.com/cloud/answer/13464321",
+          "quote": ""
+        }
+      },
+      {
+        "item": "Demo video",
+        "status": "required",
+        "note": "Must show the complete consent screen with the exact scopes.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://support.google.com/cloud/answer/13464321",
+          "quote": "the complete OAuth Consent Screen"
+        }
+      },
+      {
+        "item": "Security assessment (CASA)",
+        "status": "required",
+        "note": "For restricted scopes. Done by a third-party assessor, renewed every year. Cost isn't stated in Google's docs.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://support.google.com/cloud/answer/13465431",
+          "quote": "All applications must be revalidated every year."
+        }
+      },
+      {
+        "item": "Limited use of data",
+        "status": "required",
+        "note": "No ads, no creditworthiness or lending uses; transfers restricted.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://support.google.com/cloud/answer/13464321",
+          "quote": ""
+        }
+      }
+    ],
+    "steps": [
+      {
+        "title": "Decide if you really need to read email",
+        "detail": "If your agent only sends, use gmail.send and skip the security assessment entirely.",
+        "who": "human",
+        "evidence": {
+          "type": "cited",
+          "url": "https://developers.google.com/workspace/gmail/api/auth/scopes",
+          "quote": ""
+        }
+      },
+      {
+        "title": "Set up the Cloud project, consent screen and verified domain",
+        "detail": "Same as Google Calendar. The agent drafts all text.",
+        "who": "agent_then_human",
+        "evidence": {
+          "type": "cited",
+          "url": "https://support.google.com/cloud/answer/13464321",
+          "quote": ""
+        }
+      },
+      {
+        "title": "Build and test in Testing mode",
+        "detail": "Test users only, 7-day refresh tokens.",
+        "who": "agent",
+        "evidence": {
+          "type": "cited",
+          "url": "https://developers.google.com/identity/protocols/oauth2",
+          "quote": ""
+        }
+      },
+      {
+        "title": "Write scope justifications and record the demo video",
+        "detail": "The agent drafts; you record and approve.",
+        "who": "agent_then_human",
+        "evidence": {
+          "type": "cited",
+          "url": "https://support.google.com/cloud/answer/13464321",
+          "quote": ""
+        }
+      },
+      {
+        "title": "Submit for verification",
+        "detail": "",
+        "who": "human",
+        "evidence": {
+          "type": "cited",
+          "url": "https://support.google.com/cloud/answer/13464321",
+          "quote": ""
+        }
+      },
+      {
+        "title": "Complete the security assessment when Google contacts you",
+        "detail": "Google's Trust and Safety team starts the CASA process. You get a Letter of Validation when you pass.",
+        "who": "human",
+        "evidence": {
+          "type": "cited",
+          "url": "https://support.google.com/cloud/answer/13465431",
+          "quote": ""
+        }
+      },
+      {
+        "title": "Wait, then repeat the assessment every year",
+        "detail": "",
+        "who": "wait",
+        "evidence": {
+          "type": "cited",
+          "url": "https://support.google.com/cloud/answer/7454865",
+          "quote": "verification might require several months"
+        }
+      }
+    ],
+    "gotchas": [
+      {
+        "text": "gmail.metadata (headers only) is still restricted. 'Just reading subjects' doesn't avoid the assessment.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://developers.google.com/workspace/gmail/api/auth/scopes",
+          "quote": ""
+        }
+      },
+      {
+        "text": "gmail.compose (drafts) is restricted, but gmail.send is only sensitive.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://developers.google.com/workspace/gmail/api/auth/scopes",
+          "quote": ""
+        }
+      },
+      {
+        "text": "The security assessment is annual, so budget for it every year, not once.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://support.google.com/cloud/answer/13465431",
+          "quote": ""
+        }
+      },
+      {
+        "text": "For an early launch, Composio's managed Gmail app lets users connect while your own verification runs.",
+        "evidence": {
+          "type": "unverified",
+          "url": "",
+          "quote": "From Composio's Managed OAuth apps docs page (URL not recorded)."
+        }
+      }
+    ],
+    "agent_can": [
+      "Map your features to the narrowest scopes",
+      "Draft privacy policy and justifications",
+      "Write the demo video script",
+      "Prepare the CASA questionnaire answers from your codebase"
+    ],
+    "human_must": [
+      "Verify the domain",
+      "Approve the privacy policy (legal)",
+      "Record the video",
+      "Pay for and complete the security assessment",
+      "Wait, and renew yearly"
+    ],
+    "uncertain": [
+      "Assessment cost and duration aren't published by Google.",
+      "The 90-day planning figure is an estimate; Google only says 'several months' is possible."
+    ],
+    "prep": {
+      "scopes": "https://www.googleapis.com/auth/gmail.send",
+      "review_answer": "Our app lets users send replies they have written and approved inside our product. We only send email on the user's explicit action and never read their inbox, so we request gmail.send instead of a read scope. Data is used only to provide this user-facing feature."
+    },
+    "checked": "2026-12-04",
+    "source": "library"
+  },
+  {
+    "slug": "linkedin",
+    "name": "LinkedIn",
+    "website": "https://linkedin.com",
+    "label": "Restricted",
+    "headline": "Sign-in and posting are self-serve. Almost everything else needs acceptance into a LinkedIn partner program, which can block you entirely.",
+    "feasibility": "Partly. Only 3 permissions are open to everyone: profile, email, and posting on the member's behalf.",
+    "setup_time": "~15 min",
+    "approval_wait": "Partner decision",
+    "setup_minutes": 15,
+    "wait_days_max": null,
+    "main_blocker": "Partner program approval (Marketing, Sales Navigator, Talent). Compliance APIs are closed.",
+    "permissions": [
+      {
+        "need": "Sign in with LinkedIn (name, photo, email)",
+        "scopes": "openid, profile, email",
+        "label": "Instant",
+        "note": "Self-serve 'Sign in with LinkedIn using OpenID Connect' product.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+          "quote": "Open Permissions are the only permissions that are available to all developers"
+        }
+      },
+      {
+        "need": "Post on the member's behalf",
+        "scopes": "w_member_social",
+        "label": "Instant",
+        "note": "Self-serve 'Share on LinkedIn' product.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+          "quote": ""
+        }
+      },
+      {
+        "need": "Ads and marketing data",
+        "scopes": "Advertising API",
+        "label": "Restricted",
+        "note": "Apply through the Developer Portal; must be approved.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+          "quote": ""
+        }
+      },
+      {
+        "need": "Sales Navigator data",
+        "scopes": "r_sales_nav_*",
+        "label": "Restricted",
+        "note": "Must be an approved SNAP partner.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+          "quote": ""
+        }
+      },
+      {
+        "need": "Compliance and archiving",
+        "scopes": "r_compliance, w_compliance",
+        "label": "Not supported",
+        "note": "Closed. Can't be requested.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+          "quote": "Access is closed and may not be requested."
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "item": "LinkedIn Page for your company",
+        "status": "depends",
+        "note": "Some products need your app associated with and verified by a LinkedIn Page admin (within 30 days).",
+        "evidence": {
+          "type": "unverified",
+          "url": "https://www.linkedin.com/help/lms/answer/a548360",
+          "quote": ""
+        }
+      },
+      {
+        "item": "Partner program application",
+        "status": "depends",
+        "note": "Required for Marketing, Sales and Talent APIs.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+          "quote": ""
+        }
+      }
+    ],
+    "steps": [
+      {
+        "title": "Create an app in the LinkedIn Developer Portal",
+        "detail": "linkedin.com/developers. You'll be asked for a LinkedIn Page.",
+        "who": "human",
+        "evidence": {
+          "type": "cited",
+          "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+          "quote": ""
+        }
+      },
+      {
+        "title": "Add the self-serve products",
+        "detail": "Products tab: 'Sign in with LinkedIn using OpenID Connect' and/or 'Share on LinkedIn'.",
+        "who": "human",
+        "evidence": {
+          "type": "cited",
+          "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+          "quote": ""
+        }
+      },
+      {
+        "title": "If you need more: apply to the partner program",
+        "detail": "The agent drafts the application. LinkedIn decides; you can't speed it up.",
+        "who": "agent_then_human",
+        "evidence": {
+          "type": "cited",
+          "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+          "quote": ""
+        }
+      },
+      {
+        "title": "Wait for a decision",
+        "detail": "No published timeline.",
+        "who": "wait",
+        "evidence": {
+          "type": "unverified",
+          "url": "",
+          "quote": ""
+        }
+      }
+    ],
+    "gotchas": [
+      {
+        "text": "Reading a member's feed, connections or messages isn't in the open permissions. Most 'LinkedIn agent' ideas need a partner program or aren't possible.",
+        "evidence": {
+          "type": "cited",
+          "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+          "quote": "Most permissions and partner programs require explicit approval"
+        }
+      },
+      {
+        "text": "If a partner request is rejected, LinkedIn's guidance is to create a new app and reapply.",
+        "evidence": {
+          "type": "unverified",
+          "url": "",
+          "quote": ""
+        }
+      }
+    ],
+    "agent_can": [
+      "Tell you up front whether your use case is open or gated",
+      "Draft the partner application",
+      "Set up sign-in and posting"
+    ],
+    "human_must": [
+      "Create the app and LinkedIn Page",
+      "Get the Page admin to verify the app",
+      "Apply to the partner program",
+      "Accept LinkedIn's decision"
+    ],
+    "uncertain": [
+      "Partner approval timelines aren't published.",
+      "Company Page requirements came from LinkedIn Help search results, not a fetched page."
+    ],
+    "prep": {
+      "scopes": "openid profile email",
+      "review_answer": ""
+    },
+    "checked": "2026-12-04",
+    "source": "library"
+  }
+]

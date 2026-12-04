@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/styles.css">
+<title>OAuth setup guide</title></head><body><div class="wrap">
+<div id="nav"></div>
+<div id="guide"><p class="faint">Loading</p></div>
+</div>
+<script type="module">
+import { nav, loadLibrary, loadManaged, decodeGuide, renderGuide } from "/app.js";
+document.getElementById("nav").innerHTML = nav("home");
+const el = document.getElementById("guide");
+try {
+  const slug = new URLSearchParams(location.search).get("app");
+  const g = slug ? (await loadLibrary()).find((x) => x.slug === slug) : location.hash.startsWith("#g=") ? await decodeGuide(location.hash.slice(3)) : null;
+  if (!g) throw 0;
+  document.title = g.name + " · OAuth setup";
+  renderGuide(g, el, await loadManaged());
+} catch { el.innerHTML = '<div class="empty">Guide not found. <a href="/">Back to the library</a></div>'; }
+</script>
+</body></html>
