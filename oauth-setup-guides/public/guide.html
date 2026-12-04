@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/styles.css">
+<title>OAuth setup guide</title></head><body><div class="wrap">
+<header class="top"><a class="brand" href="/">OAuth Setup Guides</a><nav><a href="/">Guides</a><a href="/plan.html">Setup plan</a><a href="/evidence.html">Evidence</a></nav></header>
+<div id="guide"><p class="meta">Loading…</p></div>
+<footer>Labels: <b>Tested</b> = someone did it · <b>Cited</b> = provider's own docs (hover for the quote) · <b>Unverified</b> = inference or unconfirmed. <a href="/evidence.html">How we checked</a>.</footer>
+</div>
+<script type="module">
+import { loadLibrary, loadManaged, decodeGuide, renderGuide } from "/app.js";
+const el = document.getElementById("guide");
+const managed = await loadManaged();
+try {
+  let g;
+  const slug = new URLSearchParams(location.search).get("app");
+  if (slug) g = (await loadLibrary()).find((x) => x.slug === slug);
+  else if (location.hash.startsWith("#g=")) g = await decodeGuide(location.hash.slice(3));
+  if (!g) throw new Error("Guide not found");
+  document.title = g.name + " OAuth setup guide: " + g.label;
+  renderGuide(g, el, managed);
+} catch (e) { el.innerHTML = '<p>Could not load this guide. <a href="/">Back to the library</a></p>'; }
+</script>
+</body></html>

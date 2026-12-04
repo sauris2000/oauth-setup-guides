@@ -1,0 +1,13 @@
+{
+  "name": "oauth-setup-guides",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node dev-server.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0"
+  },
+  "engines": { "node": ">=20" }
+}

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/styles.css">
+<title>Setup plan: start the longest wait first</title></head><body><div class="wrap">
+<header class="top"><a class="brand" href="/">OAuth Setup Guides</a><nav><a href="/">Guides</a><a href="/plan.html">Setup plan</a><a href="/evidence.html">Evidence</a></nav></header>
+<h1>Setup plan</h1>
+<p class="lede">Connecting several apps? Provider reviews can't be sped up, so start the longest wait on day 1. Your total time is the longest wait, not the sum of them all.</p>
+<div class="card checks" id="checks"></div>
+<div id="plan"></div>
+</div>
+<script type="module">
+import { loadLibrary, savedGuides, badge, esc } from "/app.js";
+const lib = (await loadLibrary()).map((g) => ({ ...g, href: "/guide.html?app=" + g.slug }));
+const mine = Object.entries(savedGuides()).map(([slug, g]) => ({ ...g, slug, href: "/guide.html#g=" + g.code }));
+const all = [...lib, ...mine.filter((m) => !lib.some((l) => l.slug === m.slug))];
+const box = document.getElementById("checks");
+box.innerHTML = '<div class="meta" style="margin-bottom:6px">Pick the apps your agent needs:</div>' + all.map((g, i) => `<label><input type="checkbox" value="${i}" ${i < 4 ? "checked" : ""}> ${esc(g.name)}</label>`).join("");
+const render = () => {
+  const picked = [...box.querySelectorAll("input:checked")].map((c) => all[+c.value]);
+  // partner programs (unknown wait) go first, then longest wait, then longest setup
+  const score = (g) => (g.wait_days_max == null ? 1e6 : g.wait_days_max);
+  picked.sort((a, b) => score(b) - score(a) || (b.setup_minutes || 0) - (a.setup_minutes || 0));
+  const longest = Math.max(0, ...picked.map((g) => g.wait_days_max || 0));
+  const sum = picked.reduce((s, g) => s + (g.wait_days_max || 0), 0);
+  const gated = picked.filter((g) => g.wait_days_max == null);
+  const hours = Math.round(picked.reduce((s, g) => s + (g.setup_minutes || 0), 0) / 6) / 10;
+  document.getElementById("plan").innerHTML = picked.length ? `
+    <div class="verdict" style="grid-template-columns:repeat(3,1fr)">
+      <div class="card"><div class="k">Your hands-on setup</div><div class="v">~${hours} hours</div></div>
+      <div class="card"><div class="k">Calendar time if you start waits in parallel</div><div class="v">~${longest} days${gated.length ? " + partner decisions" : ""}</div></div>
+      <div class="card"><div class="k">If you did them one by one</div><div class="v">~${sum} days</div></div>
+    </div>
+    <h2>Order</h2>
+    ${picked.map((g, i) => `<div class="card plan-item" style="margin-bottom:8px"><div class="day">${i === 0 || score(g) > 0 ? "Day 1" : "Any time"}</div><div><b><a href="${g.href}">${esc(g.name)}</a></b> ${badge(g.label)}<div class="meta">${g.wait_days_max == null ? "Apply to the partner program now. Approval isn't in your control, so plan a fallback." : g.wait_days_max > 0 ? "Submit for review as early as possible. Up to ~" + g.wait_days_max + " days of provider wait." : "No provider wait. Do it whenever you're ready."} Setup: ${esc(g.setup_time)}.</div></div></div>`).join("")}
+    <p class="meta">Waits are worst-case figures from each guide. Some are estimates, so check each guide's evidence labels.</p>` : "<p>Pick at least one app.</p>";
+};
+box.addEventListener("change", render); render();
+</script>
+</body></html>

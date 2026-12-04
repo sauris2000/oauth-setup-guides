@@ -1,0 +1,9 @@
+# OAuth Setup Guides
+
+> How hard is it to register and get approval for your own OAuth app with a provider? Guides for developers and their agents.
+
+Each guide has: label (Ready | Review | Heavy review | Gated | No OAuth), setup time, provider wait, permission tiers with difficulty, requirements, ordered steps (who: agent | human | agent_then_human | wait), gotchas, and evidence per claim (tested | cited | unverified, with source URL).
+
+- [All library guides as JSON](/data/guides.json)
+- [Composio managed OAuth app list](/data/composio-managed.json)
+- Generate a new guide: POST /api/generate with JSON {"app": "<name or URL>"}. Returns Server-Sent Events; the final event has type "guide".

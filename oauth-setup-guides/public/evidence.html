@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/styles.css"><title>Evidence: what we checked</title></head><body><div class="wrap">
+<header class="top"><a class="brand" href="/">OAuth Setup Guides</a><nav><a href="/">Guides</a><a href="/plan.html">Setup plan</a><a href="/evidence.html">Evidence</a></nav></header>
+<h1>What we checked, corrected and couldn't verify</h1>
+<p class="lede">A guide is only useful if you can tell which parts to trust. Here's how each claim was checked.</p>
+
+<h2>The three labels</h2>
+<table>
+<tr><th>Label</th><th>Means</th><th>Why</th></tr>
+<tr><td><span class="ev ev-tested">Tested</span></td><td>A person actually did the step.</td><td>The strongest evidence. It catches docs that are out of date.</td></tr>
+<tr><td><span class="ev ev-cited">Cited</span></td><td>Backed by the provider's own docs, with a link and usually a short quote. Checked 4 Dec 2026.</td><td>Traceable to the source of truth. Hover the chip for the quote.</td></tr>
+<tr><td><span class="ev ev-unverified">Unverified</span></td><td>Inference, general knowledge, third-party sources, or not confirmed.</td><td>Shown, not hidden, so you know what to double-check.</td></tr>
+</table>
+<p class="meta">Why not "the agent said the same thing 5 times"? Agents agreeing isn't proof. Five runs that read the same outdated blog would agree and still be wrong. So "verified" means traceable to the provider's docs or a real attempt.</p>
+
+<h2>Tested by hand</h2>
+<div class="card" id="tested">
+  <p><b>GitHub OAuth app: pending.</b> Creating a real GitHub OAuth app to compare against the guide (time taken, form fields, anything the docs missed). Until this is done, the GitHub guide's steps stay labelled Cited, not Tested.</p>
+</div>
+
+<h2>What we corrected</h2>
+<p class="meta">Our starting assumptions (from planning, before reading docs) vs what the provider docs actually say.</p>
+<table>
+<tr><th>App</th><th>We assumed</th><th>Docs say</th></tr>
+<tr><td>Slack</td><td>"Quick to start, review if you list publicly."</td><td>No review is needed to distribute publicly. But since 29 May 2025, new <i>unlisted</i> commercial apps get 1 request per minute on message history. To avoid that you need the Marketplace: 10+ active workspaces, then up to 10 business days plus up to 10 weeks of review. <a href="https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps" target="_blank">Slack changelog</a>, <a href="https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide" target="_blank">review guide</a></td></tr>
+<tr><td>Google Calendar</td><td>"2 to 6 weeks of review."</td><td>Google says sensitive scope verification can take up to 10 days, after brand verification. <a href="https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification" target="_blank">Google</a></td></tr>
+<tr><td>Gmail</td><td>"Gmail means weeks and a security audit."</td><td>Only if you read mail. <code>gmail.send</code> is sensitive, not restricted, so no security assessment. Surprises the other way: <code>gmail.metadata</code> (headers only) and <code>gmail.compose</code> (drafts) are restricted. <a href="https://developers.google.com/workspace/gmail/api/auth/scopes" target="_blank">Gmail scopes</a></td></tr>
+<tr><td>Google (unverified apps)</td><td>"Limited to about 100 users."</td><td>100 <i>new</i> users after the unverified screen appears. Separately, apps in Testing mode get refresh tokens that expire in 7 days, so testers get logged out weekly. <a href="https://support.google.com/cloud/answer/7454865" target="_blank">Google</a>, <a href="https://developers.google.com/identity/protocols/oauth2" target="_blank">Google OAuth</a></td></tr>
+<tr><td>LinkedIn</td><td>"Some APIs need a partner program."</td><td>Most do. Only 3 permissions are open to all: profile, email, and posting for the member. Compliance APIs are closed entirely. <a href="https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access" target="_blank">LinkedIn docs</a></td></tr>
+<tr><td>Todoist</td><td>(no assumption)</td><td>New apps get 1-hour access tokens with rotating refresh tokens, a common source of "users randomly logged out" bugs. <a href="https://developer.todoist.com/api/v1/authorization.md" target="_blank">Todoist</a></td></tr>
+</table>
+
+<h2>What we couldn't verify</h2>
+<ul>
+<li>Cost and duration of Google's CASA security assessment. Google's pages don't publish them.</li>
+<li>Whether <code>calendar.freebusy</code> and <code>calendar.app.created</code> count as sensitive. Google's Calendar auth page doesn't classify scopes; the Cloud Console shows an indicator.</li>
+<li>LinkedIn Company Page requirements. These came from LinkedIn Help search results, not a page we read in full.</li>
+<li>Todoist has no review step. The docs don't describe one, but absence isn't proof.</li>
+<li>Most setup-time estimates (5 min, 1 to 2 hours…). Providers rarely publish these, so they're labelled as estimates.</li>
+</ul>
+
+<h2>What live runs taught us</h2>
+<p>We ran the agent on two apps that weren't in the library, Granola and Wispr Flow. Both had the same surprise: there's no OAuth app to register at all. Each runs its own MCP server, and a client registers itself on the fly (dynamic client registration). For these apps the developer's job shifts from "get approved" to "make sure my agent's MCP client supports OAuth discovery and dynamic registration." We didn't expect that when we planned the guide format, and it's why the format leads with "Can I connect?" rather than assuming a console and a review.</p>
+<p>In the Wispr Flow run, claims from Wispr's own pages came back Cited with quotes. Claims that only appeared on a third-party blog came back Unverified, even where they were probably right. That's the behaviour we wanted.</p>
+
+<h2>How the live agent handles evidence</h2>
+<p>The agent uses web search and page fetching, and is told to prefer the provider's own domains and check how recent pages are. It may only label a claim Cited when it has a source URL; otherwise the claim is downgraded to Unverified automatically. It can never mark anything Tested, because it doesn't log in or create apps. Open questions go in each guide's "What we're not sure about" section.</p>
+</div></body></html>
