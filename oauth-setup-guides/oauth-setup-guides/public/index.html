@@ -3,21 +3,21 @@
 <link rel="stylesheet" href="/styles.css">
 <title>OAuth Setup Guides</title></head><body><div class="wrap">
 <div id="nav"></div>
-<h1>Will your OAuth app take<br>an hour or a month?</h1>
+<h1>We love OAuth.<br>So will you.</h1>
 <p class="sub">Approval requirements, timelines and setup steps for any provider.</p>
 
 <div class="panel"><form class="search" id="f"><input id="q" placeholder="Search any app or paste its website" autocomplete="off" maxlength="200" required><button id="go">Research</button></form></div>
 <div id="status"></div>
 <div id="result"></div>
 
-<h2>Library</h2>
+<h2>Popular</h2>
 <div class="grid" id="lib"></div>
 </div>
 <script type="module">
 import { nav, loadLibrary, label, logo, esc, stream, encodeGuide, addToLibrary } from "/app.js";
 document.getElementById("nav").innerHTML = nav("home");
 const lib = document.getElementById("lib");
-const card = (g, href) => `<a class="panel card" href="${href}"><div class="top">${logo(g)}<h3>${esc(g.name)}</h3>${label(g.label)}</div><div class="facts"><div><span>Setup </span><b>${esc(g.setup_time)}</b></div><div><span>Approval </span><b>${esc(g.approval_wait.split(/[.(]/)[0])}</b></div></div></a>`;
+const card = (g, href) => `<a class="panel card" href="${href}"><div class="top">${logo(g)}<h3>${esc(g.name)}</h3>${label(g.label)}</div><div class="facts"><div><span>Setup</span><b>${esc(g.setup_time)}</b></div><div><span>Approval wait</span><b>${esc(g.approval_wait.split(/[.(]/)[0].trim())}</b></div></div></a>`;
 const draw = async () => { lib.innerHTML = (await loadLibrary()).map((g) => card(g, "/guide.html?app=" + g.slug)).join(""); };
 draw();
 

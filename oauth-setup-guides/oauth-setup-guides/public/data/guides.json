@@ -163,20 +163,47 @@
       "review_answer": ""
     },
     "checked": "2026-12-04",
-    "source": "library"
+    "source": "library",
+    "endpoints": {
+      "authorize_url": "https://github.com/login/oauth/authorize",
+      "mcp_url": ""
+    },
+    "probe": {
+      "ran": "2026-12-04T19:04:37.625Z",
+      "checks": [
+        {
+          "kind": "authorize",
+          "target": "https://github.com/login/oauth/authorize",
+          "result": "info",
+          "text": "Endpoint is live. It asks the user to sign in before checking the app, so the client check happens after login."
+        },
+        {
+          "kind": "discovery",
+          "target": "https://github.com",
+          "result": "info",
+          "text": "No discovery document found. Normal for plain OAuth 2.0 providers."
+        },
+        {
+          "kind": "source",
+          "target": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+          "result": "pass",
+          "text": "Loads"
+        }
+      ]
+    }
   },
   {
     "slug": "todoist",
     "name": "Todoist",
     "website": "https://todoist.com",
     "label": "Instant",
-    "headline": "About 10 minutes of setup. No review step in the docs.",
-    "feasibility": "Yes. Register an app in Todoist's App Management Console.",
-    "setup_time": "~10 min",
+    "headline": "Self-serve. An agent can register the app itself in seconds, or you can use the console in about 10 minutes.",
+    "feasibility": "Yes. Register in the console, or let an agent self-register through Todoist's registration endpoint.",
+    "setup_time": "Seconds to ~10 min",
     "approval_wait": "None",
     "setup_minutes": 10,
     "wait_days_max": 0,
-    "main_blocker": "None. Only a Todoist login is needed.",
+    "main_blocker": "None found.",
     "permissions": [
       {
         "need": "Only add new tasks",
@@ -257,7 +284,17 @@
     ],
     "steps": [
       {
-        "title": "Open the App Management Console",
+        "title": "Fastest: let the agent register the app",
+        "detail": "Live check: Todoist advertises dynamic client registration. Our agent registered a test app in under a second with no login. Use the console instead if you want a client secret and your own app listing.",
+        "who": "agent",
+        "evidence": {
+          "type": "cited",
+          "url": "https://todoist.com/.well-known/oauth-authorization-server",
+          "quote": "registration_endpoint: https://todoist.com/oauth/register"
+        }
+      },
+      {
+        "title": "Or open the App Management Console",
         "detail": "app.todoist.com/app/settings/integrations/app-management, while logged in.",
         "who": "human",
         "evidence": {
@@ -324,6 +361,7 @@
       }
     ],
     "agent_can": [
+      "Register the app itself through dynamic client registration",
       "Prepare app name and redirect URL",
       "Choose the narrowest scope (often task:add or data:read)",
       "Implement token refresh logic"
@@ -335,14 +373,54 @@
     ],
     "uncertain": [
       "The console's exact form fields aren't documented.",
-      "No review step was found, but the docs don't explicitly say there is none."
+      "No review step was found, but the docs don't explicitly say there is none.",
+      "Dynamic registration isn't in Todoist's main OAuth docs. It likely exists for AI and MCP clients. Whether self-registered apps get the same limits and consent screen is unknown."
     ],
     "prep": {
       "scopes": "data:read",
       "review_answer": ""
     },
     "checked": "2026-12-04",
-    "source": "library"
+    "source": "library",
+    "endpoints": {
+      "authorize_url": "https://todoist.com/oauth/authorize",
+      "mcp_url": ""
+    },
+    "probe": {
+      "ran": "2026-12-04T19:04:40.135Z",
+      "checks": [
+        {
+          "kind": "authorize",
+          "target": "https://todoist.com/oauth/authorize",
+          "result": "pass",
+          "text": "Endpoint is live and rejects an unregistered app, so you do need your own client ID."
+        },
+        {
+          "kind": "discovery",
+          "target": "https://todoist.com/.well-known/openid-configuration",
+          "result": "pass",
+          "text": "Publishes a discovery document that advertises self-registration. Listed scopes: task:add data:read data:read_write data:delete project:delete backups:read billing:read billing:read_write user:read user:write workspaces:read workspaces:write."
+        },
+        {
+          "kind": "register",
+          "target": "https://todoist.com/oauth/register",
+          "result": "pass",
+          "text": "Registered a test app automatically in 0.3s, with no account or console. An agent can do this step end to end."
+        },
+        {
+          "kind": "source",
+          "target": "https://developer.todoist.com/api/v1/authorization.md",
+          "result": "pass",
+          "text": "Loads"
+        },
+        {
+          "kind": "source",
+          "target": "https://todoist.com/.well-known/oauth-authorization-server",
+          "result": "pass",
+          "text": "Loads"
+        }
+      ]
+    }
   },
   {
     "slug": "slack",
@@ -529,7 +607,46 @@
       "review_answer": ""
     },
     "checked": "2026-12-04",
-    "source": "library"
+    "source": "library",
+    "endpoints": {
+      "authorize_url": "https://slack.com/oauth/v2/authorize",
+      "mcp_url": ""
+    },
+    "probe": {
+      "ran": "2026-12-04T19:04:42.811Z",
+      "checks": [
+        {
+          "kind": "authorize",
+          "target": "https://slack.com/oauth/v2/authorize",
+          "result": "info",
+          "text": "Endpoint responded (200), but the reply needs a browser to read."
+        },
+        {
+          "kind": "discovery",
+          "target": "https://slack.com/.well-known/openid-configuration",
+          "result": "pass",
+          "text": "Publishes a discovery document with no self-registration endpoint, so the app must be registered by hand. Listed scopes: openid profile email."
+        },
+        {
+          "kind": "source",
+          "target": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps",
+          "result": "pass",
+          "text": "Loads"
+        },
+        {
+          "kind": "source",
+          "target": "https://docs.slack.dev/distribution/",
+          "result": "pass",
+          "text": "Loads"
+        },
+        {
+          "kind": "source",
+          "target": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+          "result": "pass",
+          "text": "Loads"
+        }
+      ]
+    }
   },
   {
     "slug": "google-calendar",
@@ -761,7 +878,58 @@
       "review_answer": "Our app reads the user's calendar events to show their upcoming schedule and suggest focus time inside our product. We only read events; we never create, edit or delete them, so we request calendar.events.readonly instead of the full calendar scope. Data is used only to provide this user-facing feature and is not sold or used for ads."
     },
     "checked": "2026-12-04",
-    "source": "library"
+    "source": "library",
+    "endpoints": {
+      "authorize_url": "https://accounts.google.com/o/oauth2/v2/auth",
+      "mcp_url": ""
+    },
+    "probe": {
+      "ran": "2026-12-04T19:04:44.765Z",
+      "checks": [
+        {
+          "kind": "authorize",
+          "target": "https://accounts.google.com/o/oauth2/v2/auth",
+          "result": "pass",
+          "text": "Endpoint is live and rejects an unregistered app, so you do need your own client ID."
+        },
+        {
+          "kind": "discovery",
+          "target": "https://accounts.google.com/.well-known/openid-configuration",
+          "result": "pass",
+          "text": "Publishes a discovery document with no self-registration endpoint, so the app must be registered by hand. Listed scopes: openid email profile."
+        },
+        {
+          "kind": "source",
+          "target": "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification",
+          "result": "pass",
+          "text": "Loads"
+        },
+        {
+          "kind": "source",
+          "target": "https://developers.google.com/workspace/calendar/api/auth",
+          "result": "pass",
+          "text": "Loads"
+        },
+        {
+          "kind": "source",
+          "target": "https://support.google.com/cloud/answer/13464321",
+          "result": "pass",
+          "text": "Loads"
+        },
+        {
+          "kind": "source",
+          "target": "https://developers.google.com/identity/protocols/oauth2",
+          "result": "pass",
+          "text": "Loads"
+        },
+        {
+          "kind": "source",
+          "target": "https://support.google.com/cloud/answer/7454865",
+          "result": "pass",
+          "text": "Loads"
+        }
+      ]
+    }
   },
   {
     "slug": "gmail",
@@ -1001,7 +1169,58 @@
       "review_answer": "Our app lets users send replies they have written and approved inside our product. We only send email on the user's explicit action and never read their inbox, so we request gmail.send instead of a read scope. Data is used only to provide this user-facing feature."
     },
     "checked": "2026-12-04",
-    "source": "library"
+    "source": "library",
+    "endpoints": {
+      "authorize_url": "https://accounts.google.com/o/oauth2/v2/auth",
+      "mcp_url": ""
+    },
+    "probe": {
+      "ran": "2026-12-04T19:04:46.497Z",
+      "checks": [
+        {
+          "kind": "authorize",
+          "target": "https://accounts.google.com/o/oauth2/v2/auth",
+          "result": "pass",
+          "text": "Endpoint is live and rejects an unregistered app, so you do need your own client ID."
+        },
+        {
+          "kind": "discovery",
+          "target": "https://accounts.google.com/.well-known/openid-configuration",
+          "result": "pass",
+          "text": "Publishes a discovery document with no self-registration endpoint, so the app must be registered by hand. Listed scopes: openid email profile."
+        },
+        {
+          "kind": "source",
+          "target": "https://developers.google.com/workspace/gmail/api/auth/scopes",
+          "result": "pass",
+          "text": "Loads"
+        },
+        {
+          "kind": "source",
+          "target": "https://support.google.com/cloud/answer/13464321",
+          "result": "pass",
+          "text": "Loads"
+        },
+        {
+          "kind": "source",
+          "target": "https://support.google.com/cloud/answer/13465431",
+          "result": "pass",
+          "text": "Loads"
+        },
+        {
+          "kind": "source",
+          "target": "https://developers.google.com/identity/protocols/oauth2",
+          "result": "pass",
+          "text": "Loads"
+        },
+        {
+          "kind": "source",
+          "target": "https://support.google.com/cloud/answer/7454865",
+          "result": "pass",
+          "text": "Loads"
+        }
+      ]
+    }
   },
   {
     "slug": "linkedin",
@@ -1174,6 +1393,39 @@
       "review_answer": ""
     },
     "checked": "2026-12-04",
-    "source": "library"
+    "source": "library",
+    "endpoints": {
+      "authorize_url": "https://www.linkedin.com/oauth/v2/authorization",
+      "mcp_url": ""
+    },
+    "probe": {
+      "ran": "2026-12-04T19:04:48.597Z",
+      "checks": [
+        {
+          "kind": "authorize",
+          "target": "https://www.linkedin.com/oauth/v2/authorization",
+          "result": "pass",
+          "text": "Endpoint is live and rejects an unregistered app, so you do need your own client ID."
+        },
+        {
+          "kind": "discovery",
+          "target": "https://www.linkedin.com/oauth/.well-known/openid-configuration",
+          "result": "pass",
+          "text": "Publishes a discovery document with no self-registration endpoint, so the app must be registered by hand. Listed scopes: openid profile email."
+        },
+        {
+          "kind": "source",
+          "target": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+          "result": "pass",
+          "text": "Loads"
+        },
+        {
+          "kind": "source",
+          "target": "https://www.linkedin.com/help/lms/answer/a548360",
+          "result": "pass",
+          "text": "Loads"
+        }
+      ]
+    }
   }
 ]

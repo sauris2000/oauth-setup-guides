@@ -2,9 +2,10 @@
 // Streams SSE events: status, search, fetch, then guide (or error).
 
 import Anthropic from "@anthropic-ai/sdk";
+import { probeEndpoints, probeGuide } from "./_probe.js";
 
 const MODEL = "claude-opus-5-5";
-const MAX_TURNS = 5;
+const MAX_TURNS = 7;
 
 const evidence = {
   type: "object",
@@ -97,6 +98,20 @@ const PUBLISH_TOOL = {
   },
 };
 
+const TEST_TOOL = {
+  name: "test_oauth",
+  description:
+    "Run live checks against the provider with no account: calls the authorization endpoint with a fake client ID, looks for a discovery document, and if the provider or its MCP server supports dynamic client registration, actually registers a test app. Returns what happened.",
+  input_schema: {
+    type: "object",
+    properties: {
+      authorize_url: { type: "string", description: "The provider's OAuth authorization endpoint, e.g. https://example.com/oauth/authorize. Empty string if none." },
+      mcp_url: { type: "string", description: "The provider's remote MCP server URL if it has one, else empty string." },
+    },
+    required: ["authorize_url", "mcp_url"],
+  },
+};
+
 const SYSTEM = `You research how a developer registers their OWN OAuth app with a provider so their AI agent's users can connect accounts. You write a practical guide another developer can follow without help.
 
 Context: the developer registers an OAuth app once (client ID, secret, redirect URL, scopes, sometimes provider review). After that each end user just clicks "Allow". Your guide covers that one-time setup.
@@ -106,6 +121,7 @@ Research process:
 2. Prefer the provider's own domains (docs, developer, help, support). Third-party blogs are only hints; anything from them is "unverified".
 3. Check how recent pages are when you can. Note conflicts.
 4. If there is no public OAuth, say so clearly, check for partner/enterprise programs, and give the best alternative (API keys, partner program, export, on-device SDK). Use label "No OAuth" or "Gated".
+Then call test_oauth once with the authorization endpoint you found (and the MCP server URL if the app has one). It really tries the provider from outside. Let the result shape the guide: if it registered a test app automatically, say an agent can do the registration step itself and mark that step "agent"; if the endpoint rejected an unknown client, that confirms a registered app is needed; if it failed, say so in "uncertain". Mention what the test showed in the relevant step's detail as "Live check: ...".
 Be fast: about 2-4 searches and 2-5 page fetches, then publish. A developer is watching live, so aim to finish within a minute.
 
 Labels. Classify by WHO must approve the developer before real users can connect, not by how long the form takes:
@@ -121,7 +137,7 @@ Difficulty depends on permissions: list permission tiers from narrowest to broad
 Evidence rules (critical, the reader relies on them):
 - "cited": supported by a page you actually fetched or a search result from the provider's own domain. Include the URL and a short verbatim quote when you have one.
 - "unverified": your inference, general knowledge, third-party sources, or anything you could not confirm. Use url "" if none.
-- Never claim something was tested. You did not log in or create an app.
+- Never mark evidence as tested. The test_oauth results are shown to the reader separately.
 - Time estimates are usually unverified unless the provider publishes them. Say so.
 - Put every open question in "uncertain".
 
@@ -141,7 +157,7 @@ function report(controller, name, input) {
   return false;
 }
 
-function normalize(input) {
+function normalize(input, endpoints) {
   const arr = (v) => (Array.isArray(v) ? v : []);
   const ev = (e) => ({
     type: e && e.type === "cited" && e.url ? "cited" : "unverified",
@@ -169,6 +185,7 @@ function normalize(input) {
     human_must: arr(g.human_must),
     uncertain: arr(g.uncertain),
     prep: { scopes: g.suggested_scopes || "", review_answer: "" },
+    endpoints: endpoints || {},
     checked: new Date().toISOString().slice(0, 10),
     source: "agent",
   };
@@ -197,6 +214,8 @@ export async function POST(request) {
         },
       ];
       sse(controller, { type: "status", text: `Starting research on ${app}` });
+      let endpoints = {};
+      const liveChecks = [];
       // comment lines keep proxies from closing the stream while the model is thinking
       const ping = setInterval(() => controller.enqueue(new TextEncoder().encode(": ping\n\n")), 8000);
 
@@ -213,6 +232,7 @@ export async function POST(request) {
             tools: [
               { type: "web_search_20260209", name: "web_search", max_uses: 4 },
               { type: "web_fetch_20260209", name: "web_fetch", max_uses: 5 },
+              TEST_TOOL,
               PUBLISH_TOOL,
             ],
             messages,
@@ -226,6 +246,7 @@ export async function POST(request) {
                 const sent = report(controller, b.name, input);
                 blocks[event.index] = { name: b.name, json: "", sent };
                 if (b.name === "publish_guide") sse(controller, { type: "status", text: "Writing the guide" });
+                if (b.name === "test_oauth") sse(controller, { type: "status", text: "Testing the provider live" });
               } else if (b.type === "web_fetch_tool_result" && b.content && b.content.url) {
                 sse(controller, { type: "fetch", url: b.content.url });
               }
@@ -251,7 +272,10 @@ export async function POST(request) {
             let input = publish.input;
             if (typeof input === "string") { try { input = JSON.parse(input); } catch { input = null; } }
             if (input && input.name && input.label) {
-              sse(controller, { type: "guide", guide: normalize(input) });
+              const guide = normalize(input, endpoints);
+              sse(controller, { type: "status", text: "Checking every source link" });
+              await probeGuide(guide, liveChecks);
+              sse(controller, { type: "guide", guide });
               break;
             }
           }
@@ -261,6 +285,20 @@ export async function POST(request) {
           }
           messages.push({ role: "assistant", content: msg.content });
           if (msg.stop_reason === "pause_turn") continue; // search loop hit its limit, keep going
+          const tests = msg.content.filter((b) => b.type === "tool_use" && b.name === "test_oauth");
+          if (tests.length && !publish) {
+            const results = [];
+            for (const t of tests) {
+              endpoints = { authorize_url: t.input.authorize_url || "", mcp_url: t.input.mcp_url || "" };
+              if (endpoints.mcp_url) sse(controller, { type: "status", text: "Trying automatic registration" });
+              const checks = await probeEndpoints(endpoints);
+              liveChecks.push(...checks);
+              for (const c of checks) sse(controller, { type: "status", text: "Live check: " + c.text.split(/\.\s/)[0] });
+              results.push({ type: "tool_result", tool_use_id: t.id, content: JSON.stringify(checks.length ? checks : [{ result: "info", text: "Nothing to test: no endpoint given." }]) });
+            }
+            messages.push({ role: "user", content: results });
+            continue;
+          }
           if (publish) {
             messages.push({
               role: "user",

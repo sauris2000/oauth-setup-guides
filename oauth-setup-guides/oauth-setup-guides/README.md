@@ -4,7 +4,7 @@ Before your agent's users can connect an app, you usually need your own OAuth ap
 
 This site tells you up front. It has a library of six guides I checked against the providers' own docs, a search box where an agent researches any other app and writes a guide in the same format, and a second agent that prepares the actual setup for you.
 
-Live: _add Vercel link_
+Live: https://oauth-setup-guides-oauth-setup-guid.vercel.app
 
 Claude Code wrote most of the code. The scope, the guide format and the calls on evidence are mine.
 
@@ -12,6 +12,7 @@ Claude Code wrote most of the code. The scope, the guide format and the calls on
 
 - **Guides.** GitHub, Todoist, Slack, Google Calendar, Gmail and LinkedIn. I picked them to cover the whole range, from no review at all to partner-only access.
 - **Live research.** Type a name or URL and the agent reads the provider's docs. A single status line shows what it's doing, and within a minute or two you get a guide with a shareable link. If it's useful, **Add to library** saves it for everyone.
+- **Live checks.** Every guide shows what an agent actually tried against the provider, with no account: the authorization endpoint, the discovery document, automatic app registration where the provider allows it, and whether every cited source still loads.
 - **Prepare my setup.** From any guide, give your product name, domain and use case. A second agent drafts the registration form values, picks the narrowest scopes, writes the privacy policy section, the review justification and a demo video shot list.
 - **Runs.** Every setup you start shows up here with its progress, what the agent prepared, what's waiting on you, and how many days you are into a provider review.
 - **Plan.** Pick the apps you need and it orders them so the longest provider wait starts first.
@@ -40,6 +41,8 @@ Time is shown next to the label, not baked into it. Restricted is kept apart fro
 **Difficulty depends on what you ask for.** Sending mail through Gmail is a light review. Reading even the headers needs a yearly security assessment. So each guide breaks permissions down with a label per row. The developer still chooses; the guide shows what each choice costs.
 
 **Show how you know each thing.** A claim with a numbered source is backed by the provider's own docs (hover for the quote). A dashed dot means I couldn't confirm it there. "Tested" is reserved for steps a person actually did. I didn't count "the model said the same thing five times" as verification, because five runs reading the same stale blog post would agree and still be wrong. The live agent can only cite something if it has a source URL, and it can never mark anything tested. If it claims a citation without a URL, the server downgrades it.
+
+**Attempt what can be attempted.** An agent can't sign into a developer console, but it can try a surprising amount from outside. It calls the authorization endpoint with a made-up client ID (Google, LinkedIn and Todoist all reject it, which confirms you need your own app), reads discovery documents, and registers a test app wherever the provider supports dynamic client registration. The research agent runs these checks itself mid-research and writes the results into the guide. The best surprise was Todoist: its docs only describe registering in the console, but it advertises self-registration, and the agent registered a working test app in under a second. The guide now leads with that. A cited source that stops loading is automatically downgraded to unconfirmed.
 
 **Prepare, don't log in for people.** I considered letting the agent fill in the provider consoles itself and left it out. Developers shouldn't hand a third-party tool their provider passwords, consoles throw CAPTCHAs at automation, and many steps (legal sign-off, domain verification, demo recordings, waiting) can't be delegated anyway. So the agent produces everything that can be written in advance, each step is tagged Automated, Drafted for approval, Requires you or Provider review, and the Runs page tracks the rest.
 
@@ -83,13 +86,16 @@ For a shared library, open the project's **Storage** tab, create a Blob store an
 
 **Setup prep (`api/prepare.js`).** Takes a guide plus your product details and returns a structured pack (form fields, scopes with reasons, privacy policy text, review answer, demo script, next steps) using a JSON schema, so the output always fits the Runs page.
 
+**Live checks (`api/_probe.js`, `api/probe.js`).** Plain HTTP checks, no model involved, so the results can't be hallucinated. The research agent calls them as a `test_oauth` tool; guide pages can re-run them. Requests are limited to public https hosts.
+
 **Library (`api/library.js`).** Lists and saves guides in Vercel Blob. It validates the label and size before writing.
 
 Share links carry the whole guide in the URL (compressed), so sharing works without a database.
 
 ## Limitations
 
-- Only GitHub is being tested by hand so far. Everything else is cited or flagged.
+- Live checks only see what's visible from outside. Most providers check the app only after a user signs in, so a real registration in the console is still the only full test. Hand tests are in progress.
+- Self-registered test apps are left on the provider's side (Todoist, Granola, Notion's MCP server). They're harmless and unused, but each check creates one.
 - The research agent reads documentation. It doesn't attempt the setup, so it won't notice a console form that has drifted from the docs.
 - Generated guides vary between runs and are only as good as what the provider documents.
 - Runs live in the browser's local storage, so they don't follow you across devices, and review progress is self-reported (you mark when you submitted).
@@ -104,5 +110,7 @@ public/data/         guides.json, composio-managed.json
 api/generate.js      research agent
 api/prepare.js       setup prep agent
 api/library.js       shared library (Vercel Blob)
+api/_probe.js        live checks against providers
+api/probe.js         re-run live checks for a guide
 dev-server.mjs       local server that behaves like Vercel
 ```
