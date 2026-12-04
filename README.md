@@ -46,7 +46,7 @@ Live: https://oauthsetup.vercel.app
 
 ```bash
 npm install
-cp .env.example .env    # add ANTHROPIC_API_KEY
+echo "ANTHROPIC_API_KEY=your-key" > .env
 npm run dev             # http://localhost:3000
 ```
 
