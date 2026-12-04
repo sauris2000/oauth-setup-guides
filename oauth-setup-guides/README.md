@@ -4,7 +4,7 @@ Before your agent's users can connect an app, you need your own OAuth app with t
 
 This site tells you up front.
 
-Live: https://oauth-setup-guides-oauth-setup-guid.vercel.app
+Live: https://oauthsetup.vercel.app
 
 ## What's here
 
