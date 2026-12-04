@@ -1,4 +1,4 @@
-# OAuth Setup Guides
+# OAuth Setup 
 
 Before your agent's users can connect an app, you need your own OAuth app with that provider. For GitHub that's five minutes. For Gmail it can mean a paid security assessment and months of waiting. For most of LinkedIn it means a partner program. Most developers find out which one halfway through.
 
